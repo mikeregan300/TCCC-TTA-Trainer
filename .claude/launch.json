@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tta-trainer",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5290", "--directory", "C:/Users/MichaelRegan/Projects/TCCC-TTA-Trainer"],
+      "port": 5290
+    }
+  ]
+}

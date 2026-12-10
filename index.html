@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTA Trainer — Tactical Trauma Assessment Study Drills</title>
+<style>
+:root{
+  --bg:#15181a; --panel:#1f2427; --panel2:#272d31; --line:#394147; --text:#e6e8e6; --muted:#9aa3a8;
+  --accent:#8fae5b; --accent2:#c9a54a; --crit:#e0524a; --good:#4fb06d; --bad:#e0524a; --blue:#5b9bd5;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:#101315;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:10px 20px}
+header .brand{font-weight:800;letter-spacing:.5px;white-space:nowrap}
+header .brand span{color:var(--crit)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);padding:7px 12px;border-radius:8px}
+nav button:hover{color:var(--text);background:var(--panel)}
+nav button.on{color:var(--text);background:var(--panel2)}
+header .count{margin-left:auto;color:var(--accent2);font-weight:600;white-space:nowrap;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 80px}
+h1{font-size:24px;margin:4px 0 6px} h2{font-size:19px;margin:22px 0 10px} h3{font-size:16px;margin:14px 0 8px}
+p.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card.click{cursor:pointer;transition:border-color .15s, transform .15s}
+.card.click:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card .t{font-weight:700;margin-bottom:4px}
+.card .d{color:var(--muted);font-size:13.5px}
+.card .s{margin-top:10px;font-size:12.5px;color:var(--accent2)}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:8px}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#111;font-weight:700}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.small{padding:5px 10px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)} .crit{color:var(--crit);font-weight:700}
+.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.cbadge{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:var(--crit);color:#fff;font-weight:800;font-size:12px;flex:none}
+.letter{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#111;font-weight:800;font-size:13px;margin-right:8px;flex:none}
+.letter.m,.letter.c{background:var(--crit);color:#fff}.letter.a{background:var(--blue);color:#fff}
+/* checklist */
+.sec{margin:16px 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sec .hd{background:var(--panel2);padding:9px 14px;font-weight:700;display:flex;align-items:center;text-transform:uppercase;font-size:13.5px;letter-spacing:.3px}
+.sec .hd .pg{margin-left:auto;font-weight:400;text-transform:none;color:var(--muted);font-size:12px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line);background:var(--panel)}
+.item.banner{background:#2b3135;font-style:italic}
+.item .txt{flex:1}
+.item .txt b{color:#fff}
+.item .slot{width:20px;flex:none}
+.recall .item .txt{filter:blur(6px);cursor:pointer;user-select:none;transition:filter .2s}
+.recall .item .txt.rev{filter:none}
+/* quiz */
+.qbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:820px}
+.qtop{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}
+.prog{height:6px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--accent)}
+.q{font-size:17px;font-weight:600;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px 14px;border-radius:8px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:#1f3a28}
+.opt.no{border-color:var(--bad);background:#3d2221}
+.opt:disabled{cursor:default}
+.why{margin-top:14px;padding:12px 14px;border-left:3px solid var(--accent2);background:#2a2a22;border-radius:6px;font-size:14px}
+.why.good{border-color:var(--good);background:#1d2f23}.why.bad{border-color:var(--bad);background:#33201f}
+.result{text-align:center;padding:26px}
+.result .big{font-size:46px;font-weight:800}
+.go{color:var(--good)}.nogo{color:var(--bad)}
+/* sequence */
+.seqwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.seqcol{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:200px}
+.seqcol h4{margin:0 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase}
+.step{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:8px;margin-bottom:6px}
+.step:hover{border-color:var(--accent)}
+.step.flash{animation:flash .5s}
+.step.done{border-color:var(--good);background:#1f3a28;cursor:default}
+.step .n{display:inline-block;width:22px;color:var(--accent);font-weight:700}
+@keyframes flash{0%,100%{background:var(--panel2)}40%{background:#6a2a26;border-color:var(--bad)}}
+/* sorting */
+.fact{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:7px}
+.fact .ft{flex:1}
+.fact .bins button{min-width:44px;margin-left:4px}
+.fact.ok{border-color:var(--good)}.fact.no{border-color:var(--bad)}
+/* svg drills */
+.svgwrap{background:#0f1214;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;justify-content:center}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+.region{fill:#3a4247;stroke:#596369;stroke-width:1.5;cursor:default}
+.region.burn{fill:#c2562b;stroke:#f08a4b}
+/* lane */
+.lanebar{position:sticky;top:53px;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.timer{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:100px}
+.timer.low{color:var(--bad)}
+.tri{width:58px;flex:none;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:4px 0;font-size:12.5px;font-weight:700}
+.tri.y{background:#1f3a28;border-color:var(--good);color:var(--good)}
+.tri.na{background:#2c2c2c;color:#888}
+select,input[type=text],input[type=number],textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{width:100%;min-height:60px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase}
+.note{background:#2a2a22;border:1px solid #4a4632;border-radius:8px;padding:10px 14px;font-size:13.5px;color:#d9d3b8;margin:12px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal .card{max-width:640px;width:92%;max-height:85vh;overflow:auto}
+.kbd{font-family:Consolas,monospace;background:var(--panel2);padding:1px 6px;border-radius:4px;border:1px solid var(--line)}
+/* simulator */
+main.wide{max-width:1420px}
+.simtop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.simtop .clk{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.simtop .clk.low{color:var(--bad)}
+.phase{font-weight:800;padding:4px 12px;border-radius:99px;font-size:13px;letter-spacing:.5px}
+.phase.cuf{background:#5a1f1c;color:#ffb3ab;border:1px solid var(--crit)}
+.phase.tfc{background:#24361d;color:#c8e6a8;border:1px solid var(--accent)}
+.simgrid{display:grid;grid-template-columns:320px 1fr 330px;gap:12px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:10px}
+.panel h4{margin:0 0 8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.vit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vit div{background:#0f1214;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.vit .l{font-size:10.5px;color:var(--muted);text-transform:uppercase}
+.vit .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.vit .v.bad{color:var(--bad)}.vit .v.warn{color:var(--accent2)}.vit .v.ok{color:var(--good)}
+.log{background:#0f1214;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;height:560px;overflow:auto;font-size:14px}
+.log p{margin:0 0 7px}.log .ts{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:6px;font-size:12px}
+.log .good{color:#7fd69a}.log .bad{color:#ff8a80}.log .warn{color:#e8c66a}.log .info{color:#9ecbff}.log .act{color:#b9c0c4;font-style:italic}
+.acts details{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:6px;overflow:hidden}
+.acts summary{padding:8px 10px;cursor:pointer;font-weight:700;font-size:13px}
+.acts .ab{display:block;width:100%;text-align:left;background:var(--panel2);border:0;border-top:1px solid var(--line);color:var(--text);padding:7px 10px;font-size:13.5px}
+.acts .ab:hover{background:#323a3f}.acts .ab.hint{box-shadow:inset 4px 0 0 var(--accent);background:#2c3b24}
+.hintbox{background:#24361d;border:1px solid var(--accent);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:14px}
+.fbbox{border-radius:var(--r);padding:9px 12px;margin-bottom:10px;font-size:14px;background:#33201f;border:1px solid var(--bad)}
+.fbbox.good{background:#1d2f23;border-color:var(--good)}
+.wl{font-size:13px}.wl div{padding:4px 0;border-bottom:1px solid var(--line)}
+.fm label.r{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;margin:4px 0;cursor:pointer;background:var(--panel2)}
+.fm label.r:hover{border-color:var(--accent)}
+.fm .fl{font-weight:700;margin:12px 0 4px}
+.gs .item .tri{cursor:default}
+.log{height:calc(100vh - 290px);min-height:320px}
+@media(max-width:1250px){.simgrid{grid-template-columns:290px 1fr 300px}}
+@media(max-width:1000px){.simgrid{grid-template-columns:1fr 1fr}.simgrid>div:nth-child(2){grid-column:1 / -1;order:-1}.log{height:300px}}
+@media print{
+  header,.lanebar .btn,.noprint{display:none!important}
+  body,html{background:#fff;color:#000}
+  .sec,.item,.sec .hd{background:#fff!important;color:#000;border-color:#999}
+  .item .txt b{color:#000}
+  .tri{color:#000;border-color:#000;background:#fff!important}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">TTA <span>TRAINER</span></div>
+  <nav id="nav"></nav>
+  <div class="count" id="count"></div>
+</header>
+<main id="main"></main>
+<div id="modal"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   CHECKLIST — transcribed line-for-line from
+   TCCC CMC TTA Checklist Abbreviated, #TCCC-CMC-TTA-05-02_30 MAY 26 (pages 1–5).
+   c:1 = marked "C" (critical) on the sheet.  **text** = bold on the sheet.
+   ===================================================================== */
+const CHECKLIST = [
+ {id:'cuf', title:'Performed Care Under Fire (CUF)', page:1, items:[
+  ['**Returned fire** to gain fire superiority and **took cover**',1],
+  ['**Directed casualty** to remain engaged as a combatant, if appropriate; or to move to cover and apply self-aid, if able',1],
+  ['**Performed casualty drag/carry** to move casualty as tactical situation permitted',0],
+  ['Extracted casualty from sources of burning and stopped burning process if needed',0],
+  ['**Addressed Life-threatening Extremity Bleeding:** applied a CoTCCC-recommended limb tourniquet over the uniform, clearly proximal to the bleeding site, or high and tight if the bleeding site was not readily apparent using the casualty\'s JFAK and supplies',1]]},
+ {id:'tfc', title:'Performed Tactical Field Care', page:1, items:[
+  ['**Established security perimeter**/maintained tactical situational awareness',0],
+  ['**Took body substance isolation** precautions, if tactical situation permitted',0],
+  ['**Triaged casualties** as required',1],
+  ['**Verbalized the meaning of MARCH PAWS** and used the sequence to perform the tactical trauma assessment',1]]},
+ {id:'m', letter:'M', title:'Assessed and Treated Massive Hemorrhage', page:1, items:[
+  ['**Performed blood sweep** of: Neck, Axillary, Inguinal, Anterior, Posterior, and Extremities',1],
+  ['**Assessed effectiveness of TQs** placed in CUF, if ineffective applied deliberate TQ',0],
+  ['**Applied a deliberate TQ directly to skin**, 2–3 inches above bleed site, if not done in CUF (or applied 2nd TQ side-by-side if bleeding not controlled with the 1st TQ)',1],
+  ['**Applied a second tourniquet** side-by-side if bleeding was not controlled with the first tourniquet',0],
+  ['**Packed any wounds not amenable to TQs** use with Combat Gauze or another CoTCCC-recommended hemostatic dressing/adjuncts (held pressure for 3 minutes) and applied pressure bandages',0],
+  ['Packed and dressed junctional wounds with a CoTCCC-recommended hemostatic dressing or adjunct and **applied junctional TQ(s), without delay when indicated and available**',1],
+  ['Performed initial **hemorrhagic shock** assessment',1]]},
+ {id:'a', letter:'A', title:'Assessed and Secured the Airway', page:1, items:[
+  ['**Assessed for unobstructed airway**',1],
+  ['**Identified traumatic airway obstruction or impending traumatic airway obstruction**',0],
+  ['Allowed conscious casualty to sit up, lean forward, or assume the position that best protected the airway',0],
+  ['**Placed unconscious casualty in the recovery position** with head tilted back and chin away from chest',0],
+  ['**Used suction**, if available and appropriate',0],
+  ['**Cleared excess secretions** using mechanical or manual suctioning, if indicated',0],
+  ['If previous measures unsuccessful or airway obstruction is unmanageable, **perform cricothyroidotomy**. NOTE: Use lidocaine on conscious casualties',0],
+  ['**Confirmed airway placement with continuous EtCO2 capnography, if available**',0],
+  ['**Frequently reassess airway patency, SpO2, and EtCO2**, as airway status changed over time',0],
+  ['Did not perform cervical spine stabilization for casualty with only penetrating trauma',0]]},
+ {id:'r', letter:'R', title:'Assessed Respiration', page:2, items:[
+  ['**Removed and opened body armor as tactically feasible and inspected torso wounds** (front and back)',1],
+  ['**Assessed breathing and initiated pulsed oximetry**, if available',1],
+  ['**Suspected for tension pneumothorax** with significant torso trauma or primary blast injury with respiratory distress, unilateral decreased breath sounds, hypoxia, shock, or traumatic arrest',0],
+  ['**Applied vented chest seal** to all open or sucking chest wounds',0],
+  ['**Used a non-vented chest** seal if vented seal was unavailable',0],
+  ['**Burped or removed chest seal** if increasing hypoxia, respiratory distress, hypotension, or suspected tension pneumothorax developed',0],
+  ['**Performed needle decompression (NDC) for suspected tension pneumothorax** — used a 10-gauge or 14-gauge, 3.25-inch needle/catheter; used the 5th ICS in the AAL or the 2nd ICS in the MCL',0],
+  ['**Held catheter in place for 5 to 10 seconds, removed needle, and left catheter in place**',0],
+  ['**Reassessed NDC effectiveness** using respiratory improvement, air release, SpO2 response, return of consciousness, or radial pulse',0],
+  ['**Repeated NDC at alternate approved site if initial NDC failed**',0],
+  ['**Considered decompression of the opposite** side based on mechanism of injury and physical findings',0],
+  ['**Monitored for increasing hypoxia, respiratory distress, hypotension, or subsequent tension pneumothorax**',0],
+  ['**Support inadequate ventilation** with properly sized NPA and a 1000mL resuscitator BVM, when indicated',0],
+  ['Used continuous SpO2 and EtCO2 monitoring, when available',0],
+  ['Reassessed response after NDC and repeated NDC as indicated',0]]},
+ {id:'c', letter:'C', title:'Assessed Circulation', page:'2–3', items:[
+  ['**Assessed for suspected pelvic fracture** after severe blunt force or blast injury with one or more of the following: pelvic pain, major lower limb amputation or near amputation, physical exam findings suggestive of pelvic fracture, unconsciousness, or shock',1],
+  ['Applied pelvic compression device',0],
+  ['**Reassessed** all prior tourniquets',0],
+  ['**Exposed** wound and determined if tourniquet was still needed',0],
+  ['If a limb tourniquet over the uniform was still needed, applied a second tourniquet directly to the skin, 2 to 3 inches above the bleeding site, then loosened the first tourniquet',0],
+  ['**Confirmed bleeding control**',0],
+  ['**Checked distal pulse**, if no traumatic amputation was present',0],
+  ['**Tightened tourniquet** or applied second tourniquet side-by-side if bleeding continued or distal pulse remained',0],
+  ['**Converted limb or junctional tourniquet to** hemostatic or pressure dressing only if casualty was not in shock, the wound could be closely monitored, and the tourniquet was not controlling bleeding from an amputated extremity',0],
+  ['**Marked all tourniquets** with time of application',0],
+  ['**Documented tourniquet application**, re-application, conversion, and removal times on DD Form 1380',0],
+  ['**Assessed for hemorrhagic shock**',1],
+  ['**Established IV/IO access** when casualty was in hemorrhagic shock, at significant risk of shock, or required medications but could not take them by mouth',0],
+  ['**Administered TXA 2 g** slow IV/IO push as soon as possible, but not later than 3 hours after injury, when indicated',0],
+  ['**Administered blood products** for hemorrhagic shock under approved protocol, using a fluid warming device when available',0],
+  ['**Administered 1 g** calcium after the first transfused blood product',0],
+  ['Reassessed casualty after each unit of blood products and discontinued resuscitation when radial pulse, mental status, or systolic BP target was met',0],
+  ['**Assessed refractory shock** for possible untreated tension pneumothorax and treated with repeated NDC, or finger thoracostomy/chest tube if trained and authorized',0],
+  ['**Repositioned tourniquet** directly to the skin once effective reposition tourniquet is applied; confirm no bleeding and no distal pulse, if there is no traumatic amputation',0],
+  ['**Tightened the tourniquet or applied a second tourniquet side-by-side**, if bleeding persists or distal pulse remains',0],
+  ['**Convert limb or junctional tourniquet** to hemostatic or pressure dressing only if: a) casualty was not in shock, b) wound could be closely monitored*, c) tourniquet was not controlling bleeding from an amputated extremity. NOTE: Do not remove a tourniquet in place more than 6 hours unless close monitoring and lab capability are available',0],
+  ['**Notified tactical leader** if casualty required evacuation (from the MEDEVAC Request)',0,'banner']]},
+ {id:'h', letter:'H', title:'Hypothermia Treatment and Prevention and Head Injuries', page:3, items:[
+  ['Initiated early hypothermia prevention',0],
+  ['**Minimized casualty exposure** and insulated casualty from cold surfaces',1],
+  ['**Replace wet clothing**, if feasible',0],
+  ['**Applied active warming** without placing active heat directly on skin',0],
+  ['Enclosed casualty in **impermeable enclosure system**, when available',0],
+  ['**Warmed IV/IO fluids** when equipment was available',0],
+  ['Assessed for **suspected head injury**',0],
+  ['**Identified suspected moderate/severe TBI**: inability to follow simple instructions beyond 10 minutes after injury with suspected head injury and no alternate cause',0],
+  ['**Prevented hypoxemia and hypotension** in suspected moderate/severe TBI',0],
+  ['**Maintained SpO2 ≥ 92%** when oxygen was available',0],
+  ['**Targeted SBP >100 mmHg** or normal radial pulse if BP monitoring was unavailable',0],
+  ['If hemorrhagic shock was present, prioritized hemorrhagic shock resuscitation',0],
+  ['If suspected moderate/severe TBI was present with no evidence of hemorrhage, **administered 1–2 units of plasma** when available and authorized',0],
+  ['If EtCO2 monitoring was unavailable, ventilated at 10 breaths per minute using low tidal volume',0],
+  ['Elevated head and torso greater than 30 degrees if casualty was not in shock and tactically feasible',0],
+  ['Identified signs of herniation, including asymmetric or fixed/dilated pupils or posturing',0],
+  ['**Administered hypertonic saline** when herniation was suspected: 250 mL of 3% or 5% hypertonic saline IV/IO over at least 10 minutes, or 30 mL of 23.4% hypertonic saline IV/IO over at least 10 minutes',0],
+  ['Repeated hypertonic saline once in 20 minutes if no response. NOTE: Did not use hypertonic saline prophylactically',0],
+  ['Managed penetrating TBI or open skull fracture as treatable injury, not automatically expectant',0],
+  ['Applied hemostatic gauze with gentle pressure for active bleeding from wound or wound edges. NOTE: Did not pack wound cavity. Did not close wound with staples or sutures.',0]]},
+ {id:'h2', letter:'H', title:'Head Injury (cont.), Eye Trauma & Reassessment', page:4, items:[
+  ['**Reassessed** neurologic status every 5 to 10 minutes',0],
+  ['**Reassessed** prior interventions using (M/A/R/C/H)',0],
+  ['**Employed active warming measures**, applied exterior impermeable enclosure bag, if available',1],
+  ['**Assessed** for head injury (altered mental status, wounds, visual changes)',1],
+  ['**Assessed** for penetrating eye trauma',0],
+  ['**Performed rapid visual acuity test** and documented findings',0],
+  ['Covered injured eye with rigid eye shield, not a pressure patch',0],
+  ['Administered **Ceftriaxone 2 g IV/IM** or **Cefadroxil 1 g PO** as soon as possible',1],
+  ['Reassess prior interventions (M/A/R/C/H)',1],
+  ['**Initiated electronic monitoring** if indicated and equipment was available',0,'banner']]},
+ {id:'p', letter:'P', title:'Controlled Pain', page:4, items:[
+  ['**Checked for drug allergies** before medication administration',1],
+  ['**Documented mental status using AVPU before ketamine**',0],
+  ['Disarmed casualty and considered disconnecting communications equipment when ketamine was administered',0],
+  ['**Administered analgesia** appropriate to casualty status: CWMP if casualty was mission capable and able to take PO medications, OR ketamine or esketamine for non-mission-capable casualty when indicated',1],
+  ['Monitored airway, breathing, circulation, mentation, and pain response after potent analgesics',0],
+  ['**Avoided benzodiazepine co-administration with ketamine or esketamine**',0]]},
+ {id:'ab', letter:'A', title:'Administered Antibiotics', page:4, items:[
+  ['**Checked for drug allergies** before administration of any medications',1],
+  ['**Administered for all open combat wounds and invasive procedures:** If casualty could take PO — Cefadroxil 1 g PO once daily (preferred) or Cephalexin 500 mg PO every 6 hours (alternative). If casualty could not take PO due to shock, unconsciousness, or other clinical limitation — Ceftriaxone 2 g IV/IO/IM once daily',1]]},
+ {id:'w', letter:'W', title:'Treated Additional Wounds', page:4, items:[
+  ['**Reassessed any and all medical interventions**',1],
+  ['**Reassessed known wounds and identify additional wounds**',0],
+  ['**Assessed for other wounds and, if indicated, apply dressing(s) for abdominal evisceration(s), dressing(s) to stump(s), dressing(s) to any impaled object(s)**',0],
+  ['**Monitored facial burns for inhalation injury and consider early airway intervention**',0],
+  ['**Estimated TBSA using Rule of Nines**',0],
+  ['Covered burns with dry sterile dressings and prevent hypothermia',0],
+  ['If burns are >20% TBSA, start fluid resuscitation when IV/IO access is established',0],
+  ['Treated as trauma casualty with burns. NOTE: Do not give antibiotics for burns alone',0]]},
+ {id:'s', letter:'S', title:'Splint Fractures', page:5, items:[
+  ['**Splinted any fractures** without disrupting any impaled objects',1],
+  ['**Rechecked distal pulse, motor, and sensation** after splinting when feasible',0]]},
+ {id:'cpr', title:'Cardiopulmonary Resuscitation', page:5, items:[
+  ['**Considered bilateral NDC for casualty with torso trauma or polytrauma** who had no pulse and no respirations before discontinuing care',0]]},
+ {id:'com', title:'Communication', page:5, items:[
+  ['**Communicated with the casualty**, if possible',0],
+  ['**Communicated with tactical leadership** and reported lines 3, 4, and 5 from the MEDEVAC Request report',0],
+  ['**Communicated with medical evacuation personnel** and relayed MIST report',1]]},
+ {id:'doc', title:'Documentation', page:5, items:[
+  ['Documented all findings and treatments on a DD Form 1380 and attached it to the casualty',1]]},
+ {id:'evac', title:'Prepared for Evacuation', page:5, items:[
+  ['**Placed and secured** casualty on litter for evacuation, if not completed already',0],
+  ['**Secured** all loose bandages, equipment, hypothermia wraps, and litter straps, etc, as needed',1],
+  ['**Staged casualties** for evacuation and identified litter team(s)',0],
+  ['**Maintained security/safety** at the evacuation point',0]]}
+];
+// flatten with keys
+const ITEMS = [];
+CHECKLIST.forEach(s=>s.items.forEach((it,i)=>{ ITEMS.push({key:s.id+'.'+i, sec:s, text:it[0], c:!!it[1], banner:it[2]==='banner'}); }));
+const md = t => t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const plain = t => t.replace(/\*\*/g,'');
+
+/* =====================================================================
+   QUESTION BANK — every answer is taken from the checklist wording.
+   a[0] is the correct answer (options are shuffled on display).
+   ===================================================================== */
+const QBANK = [
+ // ---- Medications ----
+ {cat:'meds', q:'Casualty in hemorrhagic shock, injured 40 minutes ago, IV access established. TXA?', a:['TXA 2 g slow IV/IO push','TXA 1 g IV over 10 minutes','TXA 2 g IM','No TXA, it is only for head injuries'], why:'Administered TXA 2 g slow IV/IO push as soon as possible, but not later than 3 hours after injury, when indicated.'},
+ {cat:'meds', q:'Casualty in hemorrhagic shock, injured 4 hours ago. TXA?', a:['Do not give, it is past the 3-hour window','TXA 2 g slow IV/IO push','TXA 1 g slow IV/IO push','Give double dose to catch up'], why:'TXA must be given no later than 3 hours after injury.'},
+ {cat:'meds', q:'What do you give after the FIRST transfused blood product?', a:['1 g calcium','2 g TXA','250 mL 3% hypertonic saline','Nothing until 4 units are given'], why:'Administered 1 g calcium after the first transfused blood product.'},
+ {cat:'meds', q:'Open combat wound. Casualty is alert and CAN take PO meds. Preferred antibiotic?', a:['Cefadroxil 1 g PO once daily','Cephalexin 500 mg PO every 6 hours','Ceftriaxone 2 g IV/IO/IM once daily','No antibiotic needed'], why:'If casualty could take PO: Cefadroxil 1 g PO once daily (preferred). Cephalexin is the alternative.'},
+ {cat:'meds', q:'Open combat wound. Casualty can take PO, but you have no Cefadroxil. Alternative?', a:['Cephalexin 500 mg PO every 6 hours','Cephalexin 1 g PO once daily','Ceftriaxone 500 mg PO','Cefadroxil 500 mg IV'], why:'Cephalexin 500 mg PO every 6 hours (alternative).'},
+ {cat:'meds', q:'Open combat wound. Casualty CANNOT take PO (shock/unconscious). Antibiotic?', a:['Ceftriaxone 2 g IV/IO/IM once daily','Cefadroxil 1 g PO once daily','Ceftriaxone 1 g PO','Cephalexin 500 mg IV every 6 hours'], why:'If casualty could not take PO medications due to shock, unconsciousness, or other clinical limitation: Ceftriaxone 2 g IV/IO/IM once daily.'},
+ {cat:'meds', q:'Casualty has burns ONLY, no other wounds. Antibiotics?', a:['No, do not give antibiotics for burns alone','Ceftriaxone 2 g IV','Cefadroxil 1 g PO','Only if burns exceed 20% TBSA'], why:'NOTE: Do not give antibiotics for burns alone.'},
+ {cat:'meds', q:'Penetrating eye trauma. Antibiotic?', a:['Ceftriaxone 2 g IV/IM or Cefadroxil 1 g PO as soon as possible','No antibiotic, cover eye only','Antibiotic eye drops only','Cephalexin 250 mg PO'], why:'Administered Ceftriaxone 2 g IV/IM or Cefadroxil 1 g PO as soon as possible (critical item, page 4).'},
+ {cat:'meds', q:'Casualty is mission capable and able to take PO meds, with pain. Analgesia?', a:['CWMP (Combat Wound Medication Pack)','Ketamine','Esketamine','No analgesia until evacuation'], why:'CWMP if casualty was mission capable and able to take PO medications.'},
+ {cat:'meds', q:'Casualty is NOT mission capable, with significant pain. Analgesia?', a:['Ketamine or esketamine, when indicated','CWMP','Benzodiazepine','Hypertonic saline'], why:'Ketamine or esketamine for non-mission-capable casualty when indicated.'},
+ {cat:'meds', q:'What MUST you do before giving ANY medication?', a:['Check for drug allergies','Start an IV','Get the casualty\'s weight','Call MEDEVAC'], why:'Checked for drug allergies before medication administration (critical item in both P and A).'},
+ {cat:'meds', q:'What must be documented BEFORE giving ketamine?', a:['Mental status using AVPU','Visual acuity','Blood pressure only','Tourniquet times'], why:'Documented mental status using AVPU before ketamine.'},
+ {cat:'meds', q:'Which drug class must NOT be co-administered with ketamine/esketamine?', a:['Benzodiazepines','Antibiotics','TXA','Calcium'], why:'Avoided benzodiazepine co-administration with ketamine or esketamine.'},
+ {cat:'meds', q:'You give ketamine. What else must you do with the casualty?', a:['Disarm casualty and consider disconnecting comms equipment','Remove the tourniquet','Sit the casualty up','Nothing else'], why:'Disarmed casualty and considered disconnecting communications equipment when ketamine was administered.'},
+ {cat:'meds', q:'Herniation suspected (fixed/dilated pupil, posturing). Hypertonic saline dose?', a:['250 mL of 3% or 5% IV/IO over at least 10 min, OR 30 mL of 23.4% IV/IO over at least 10 min','250 mL of 23.4% IV push','30 mL of 3% over 1 minute','1 L normal saline bolus'], why:'Administered hypertonic saline when herniation was suspected: 250 mL of 3% or 5%, or 30 mL of 23.4%, IV/IO over at least 10 minutes.'},
+ {cat:'meds', q:'Hypertonic saline given, no response. Next?', a:['Repeat once in 20 minutes','Repeat every 5 minutes until response','Double the dose immediately','Never repeat'], why:'Repeated hypertonic saline once in 20 minutes if no response.'},
+ {cat:'meds', q:'Suspected TBI but NO signs of herniation. Give hypertonic saline to prevent it?', a:['No, never use hypertonic saline prophylactically','Yes, 250 mL of 3%','Yes, 30 mL of 23.4%','Yes, if SBP > 100'], why:'NOTE: Did not use hypertonic saline prophylactically.'},
+ {cat:'meds', q:'Suspected moderate/severe TBI with NO evidence of hemorrhage. Fluid?', a:['1–2 units of plasma when available and authorized','Hypertonic saline prophylactically','Nothing, TBI patients get no fluid','4 units whole blood'], why:'If suspected moderate/severe TBI was present with no evidence of hemorrhage, administered 1–2 units of plasma when available and authorized.'},
+ {cat:'meds', q:'Performing a cricothyroidotomy on a CONSCIOUS casualty. What do you use?', a:['Lidocaine','Ketamine','Nothing','Benzodiazepine'], why:'NOTE: Use lidocaine on conscious casualties.'},
+ {cat:'meds', q:'Burns cover more than 20% TBSA. Fluids?', a:['Start fluid resuscitation when IV/IO access is established','No fluids for burns','Only oral fluids','Hypertonic saline'], why:'If burns are >20% TBSA, start fluid resuscitation when IV/IO access is established.'},
+ // ---- Numbers ----
+ {cat:'num', q:'Deliberate tourniquet in Tactical Field Care goes where?', a:['Directly on skin, 2–3 inches above the bleed site','Over the uniform, high and tight','1 inch above the wound over clothing','Directly over the joint'], why:'Applied a deliberate TQ directly to skin, 2–3 inches above bleed site.'},
+ {cat:'num', q:'Care Under Fire tourniquet goes where?', a:['Over the uniform, clearly proximal to the bleed, or high and tight if the site is not apparent','On skin 2–3 inches above the wound','Directly on the wound','Below the wound'], why:'CUF: tourniquet over the uniform, clearly proximal to the bleeding site, or high and tight if the bleeding site was not readily apparent.'},
+ {cat:'num', q:'After packing a wound with Combat Gauze, hold pressure for how long?', a:['3 minutes','30 seconds','1 minute','10 minutes'], why:'Packed wounds… (held pressure for 3 minutes) and applied pressure bandages.'},
+ {cat:'num', q:'NDC needle/catheter?', a:['10-gauge or 14-gauge, 3.25-inch','18-gauge, 1.5-inch','14-gauge, 2-inch','16-gauge, 3.25-inch'], why:'Used a 10-gauge or 14-gauge, 3.25-inch needle/catheter.'},
+ {cat:'num', q:'Approved NDC sites?', a:['5th ICS in the AAL, or 2nd ICS in the MCL','2nd ICS in the AAL, or 5th ICS in the MCL','4th ICS at the sternum','Any space below the nipple'], why:'Used the 5th ICS in the AAL or the 2nd ICS in the MCL.'},
+ {cat:'num', q:'After inserting the NDC needle, hold the catheter how long?', a:['5 to 10 seconds, then remove needle and leave catheter','30 seconds, then remove both','1 minute','Leave the needle in place'], why:'Held catheter in place for 5 to 10 seconds, removed needle, and left catheter in place.'},
+ {cat:'num', q:'How often do you reassess neurologic status?', a:['Every 5 to 10 minutes','Every 30 minutes','Once, at the start','Every hour'], why:'Reassessed neurologic status every 5 to 10 minutes.'},
+ {cat:'num', q:'Suspected moderate/severe TBI: SpO2 target (when O2 available)?', a:['≥ 92%','≥ 85%','≥ 98%','≥ 80%'], why:'Maintained SpO2 ≥ 92% when oxygen was available.'},
+ {cat:'num', q:'Suspected moderate/severe TBI: blood pressure target?', a:['SBP > 100 mmHg, or normal radial pulse if no BP monitoring','SBP > 80 mmHg','SBP > 140 mmHg','No target'], why:'Targeted SBP >100 mmHg or normal radial pulse if BP monitoring was unavailable.'},
+ {cat:'num', q:'TBI casualty, no EtCO2 monitoring. Ventilation rate?', a:['10 breaths per minute, low tidal volume','20 breaths per minute','30 breaths per minute, high volume','6 breaths per minute'], why:'If EtCO2 monitoring was unavailable, ventilated at 10 breaths per minute using low tidal volume.'},
+ {cat:'num', q:'TBI casualty not in shock. Head and torso position?', a:['Elevated greater than 30 degrees if tactically feasible','Flat','Feet elevated','Prone'], why:'Elevated head and torso greater than 30 degrees if casualty was not in shock and tactically feasible.'},
+ {cat:'num', q:'Ventilation support equipment?', a:['Properly sized NPA and a 1000 mL resuscitator BVM','500 mL BVM only','Oral airway and pocket mask','No equipment, manual only'], why:'Support inadequate ventilation with properly sized NPA and a 1000mL resuscitator BVM, when indicated.'},
+ {cat:'num', q:'Tourniquet has been on for 7 hours, no lab capability. Remove it?', a:['No, do not remove a TQ in place > 6 hours without close monitoring and lab capability','Yes, always remove after 6 hours','Yes, if bleeding has stopped','Loosen it every 30 minutes'], why:'NOTE: Do not remove a tourniquet in place more than 6 hours unless close monitoring and lab capability are available.'},
+ {cat:'num', q:'Definition of suspected moderate/severe TBI on the sheet?', a:['Inability to follow simple instructions beyond 10 minutes after injury, suspected head injury, no alternate cause','Any loss of consciousness','Any scalp wound','A headache after a blast'], why:'Identified suspected moderate/severe TBI: inability to follow simple instructions beyond 10 minutes after injury with suspected head injury and no alternate cause.'},
+ {cat:'num', q:'Burns over what percentage TBSA trigger fluid resuscitation?', a:['> 20%','> 10%','> 40%','> 9%'], why:'If burns are >20% TBSA, start fluid resuscitation when IV/IO access is established.'},
+ // ---- Decisions & traps ----
+ {cat:'dec', q:'Casualty has ONLY penetrating trauma. C-spine stabilization?', a:['Do not perform cervical spine stabilization','Always stabilize the C-spine','Stabilize only if unconscious','Stabilize if wound is above the waist'], why:'Did not perform cervical spine stabilization for casualty with only penetrating trauma.'},
+ {cat:'dec', q:'How do you cover an injured eye?', a:['Rigid eye shield, NOT a pressure patch','Pressure patch','Gauze packing','Leave uncovered'], why:'Covered injured eye with rigid eye shield, not a pressure patch.'},
+ {cat:'dec', q:'Open/sucking chest wound. Seal?', a:['Vented chest seal (non-vented only if vented unavailable)','Non-vented seal always','Occlusive dressing taped on 3 sides only','No seal, do NDC first'], why:'Applied vented chest seal to all open or sucking chest wounds; used a non-vented seal if vented seal was unavailable.'},
+ {cat:'dec', q:'Chest seal in place; hypoxia and respiratory distress are increasing. Next?', a:['Burp or remove the chest seal','Add a second seal on top','Give ketamine','Lay casualty flat'], why:'Burped or removed chest seal if increasing hypoxia, respiratory distress, hypotension, or suspected tension pneumothorax developed.'},
+ {cat:'dec', q:'Initial NDC failed. Next?', a:['Repeat NDC at the alternate approved site','Give up on NDC','Repeat in the same hole','Apply a chest seal over the catheter'], why:'Repeated NDC at alternate approved site if initial NDC failed.'},
+ {cat:'dec', q:'When do you suspect tension pneumothorax?', a:['Significant torso trauma or primary blast + respiratory distress, unilateral decreased breath sounds, hypoxia, shock, or traumatic arrest','Any extremity wound','Any casualty with a headache','Only if you see a sucking chest wound'], why:'Suspected for tension pneumothorax with significant torso trauma or primary blast injury with respiratory distress, unilateral decreased breath sounds, hypoxia, shock, or traumatic arrest.'},
+ {cat:'dec', q:'Active bleeding from a head wound / wound edges. Treatment?', a:['Hemostatic gauze with gentle pressure, do not pack the cavity or staple/suture','Pack the wound cavity tightly','Close with staples','Tourniquet around the head'], why:'Applied hemostatic gauze with gentle pressure… NOTE: Did not pack wound cavity. Did not close wound with staples or sutures.'},
+ {cat:'dec', q:'CONSCIOUS casualty with airway trouble. Positioning?', a:['Allow to sit up, lean forward, or position that best protects the airway','Force them flat on their back','Recovery position immediately','Prone with head down'], why:'Allowed conscious casualty to sit up, lean forward, or assume the position that best protected the airway.'},
+ {cat:'dec', q:'UNCONSCIOUS casualty, airway. Positioning?', a:['Recovery position, head tilted back, chin away from chest','Sitting up','Flat on back, chin to chest','Prone'], why:'Placed unconscious casualty in the recovery position with head tilted back and chin away from chest.'},
+ {cat:'dec', q:'When do you perform a cricothyroidotomy?', a:['If previous measures are unsuccessful or the obstruction is unmanageable','As the first airway step','On every unconscious casualty','Only after NDC'], why:'If previous measures unsuccessful or airway obstruction is unmanageable, perform cricothyroidotomy.'},
+ {cat:'dec', q:'Which of these triggers a pelvic fracture assessment (after severe blunt force/blast)?', a:['Pelvic pain, major lower-limb amputation/near amputation, exam findings, unconsciousness, or shock','Only visible bone','Only a wound to the buttock','Any arm injury'], why:'Assessed for suspected pelvic fracture after severe blunt force or blast injury with one or more of: pelvic pain, major lower limb amputation or near amputation, physical exam findings, unconsciousness, or shock. (Critical item.)'},
+ {cat:'dec', q:'Penetrating TBI or open skull fracture. How do you treat it?', a:['As a treatable injury, not automatically expectant','Expectant, move on','Only comfort care','Pack the skull wound'], why:'Managed penetrating TBI or open skull fracture as treatable injury, not automatically expectant.'},
+ {cat:'dec', q:'Torso trauma/polytrauma, no pulse, no respirations. Before discontinuing care?', a:['Consider bilateral NDC','Start CPR for 30 minutes','Give TXA','Nothing, discontinue immediately'], why:'Considered bilateral NDC for casualty with torso trauma or polytrauma who had no pulse and no respirations before discontinuing care.'},
+ {cat:'dec', q:'Active warming: how is heat applied?', a:['Without placing active heat directly on skin','Heat packs directly on the skin','Only warm IV fluids','Not used in the field'], why:'Applied active warming without placing active heat directly on skin.'},
+ {cat:'dec', q:'Blood sweep: which areas?', a:['Neck, axillary, inguinal, anterior, posterior, extremities','Head, chest, legs','Extremities only','Front only'], why:'Performed blood sweep of: Neck, Axillary, Inguinal, Anterior, Posterior, and Extremities. (Critical item.)'},
+ {cat:'dec', q:'What do you report to TACTICAL LEADERSHIP?', a:['Lines 3, 4, and 5 from the MEDEVAC Request','The full MIST report','Lines 1 and 2','The DD Form 1380'], why:'Communicated with tactical leadership and reported lines 3, 4, and 5 from the MEDEVAC Request report.'},
+ {cat:'dec', q:'What do you relay to MEDICAL EVACUATION personnel?', a:['MIST report','Lines 3, 4, and 5 only','Nothing, the card is enough','Casualty\'s home address'], why:'Communicated with medical evacuation personnel and relayed MIST report. (Critical item.)'},
+ {cat:'dec', q:'Documentation requirement?', a:['All findings and treatments on a DD Form 1380 attached to the casualty','Notes in your pocket notebook','Verbal report only','Write on the casualty\'s forehead only'], why:'Documented all findings and treatments on a DD Form 1380 and attached it to the casualty. (Critical item.)'},
+ {cat:'dec', q:'Splinting a fracture with an impaled object nearby?', a:['Splint without disrupting the impaled object, then recheck distal pulse, motor, sensation','Remove the object first','Do not splint','Splint tightly over the object'], why:'Splinted any fractures without disrupting any impaled objects; rechecked distal pulse, motor, and sensation after splinting.'},
+ {cat:'dec', q:'Giving blood products: when do you stop resuscitation?', a:['When radial pulse, mental status, or systolic BP target is met','After exactly 2 units','Never','When SpO2 reaches 100%'], why:'Reassessed casualty after each unit of blood products and discontinued resuscitation when radial pulse, mental status, or systolic BP target was met.'},
+ {cat:'dec', q:'Shock not responding to blood products (refractory). Consider?', a:['Untreated tension pneumothorax: repeat NDC (or finger thoracostomy/chest tube if trained and authorized)','Hypertonic saline','More TXA','Removing tourniquets'], why:'Assessed refractory shock for possible untreated tension pneumothorax and treated with repeated NDC, or finger thoracostomy/chest tube if trained and authorized.'},
+ {cat:'dec', q:'When is IV/IO access established?', a:['Hemorrhagic shock, significant risk of shock, or needs meds but cannot take PO','On every casualty immediately in CUF','Only for burns','Only after MEDEVAC arrives'], why:'Established IV/IO access when casualty was in hemorrhagic shock, at significant risk of shock, or required medications but could not take them by mouth.'},
+ {cat:'dec', q:'Facial burns. What must you monitor?', a:['Inhalation injury; consider early airway intervention','Visual acuity only','Nothing special','Blood glucose'], why:'Monitored facial burns for inhalation injury and consider early airway intervention.'},
+ {cat:'dec', q:'How do you cover burns?', a:['Dry sterile dressings, and prevent hypothermia','Wet dressings and ice','Ointment and leave open','Hemostatic gauze'], why:'Covered burns with dry sterile dressings and prevent hypothermia.'},
+ {cat:'dec', q:'TBI casualty who is ALSO in hemorrhagic shock. Priority?', a:['Prioritize hemorrhagic shock resuscitation','Hypertonic saline first','Plasma only, no blood','Elevate head 30° first'], why:'If hemorrhagic shock was present, prioritized hemorrhagic shock resuscitation.'},
+ {cat:'dec', q:'Over-the-uniform limb TQ is still needed in TFC. Correct swap?', a:['Apply a second TQ on skin 2–3" above the bleed, THEN loosen the first','Loosen the first, then apply a new one','Leave it over the uniform','Remove it and pack the wound'], why:'If a limb tourniquet over the uniform was still needed, applied a second tourniquet directly to the skin, 2 to 3 inches above the bleeding site, then loosened the first tourniquet.'},
+ {cat:'dec', q:'Tourniquet applied, bleeding stopped, but there is still a distal pulse. Next?', a:['Tighten the tourniquet or apply a second side-by-side','Accept it, bleeding stopped','Remove it','Convert to pressure dressing'], why:'Tightened tourniquet or applied second tourniquet side-by-side if bleeding continued or distal pulse remained.'}
+];
+const CATNAME = {meds:'Medications & Doses', num:'Numbers & Criteria', dec:'Decisions & Traps'};
+
+/* ===================== SEQUENCE DRILLS (orders as on the sheet) ===================== */
+const SEQS = [
+ {id:'cuf', name:'Care Under Fire', steps:['Return fire to gain fire superiority and take cover','Direct casualty to remain engaged / move to cover and self-aid','Casualty drag/carry as tactical situation permits','Extract from sources of burning, stop burning process','Tourniquet over the uniform, proximal or high and tight (casualty\'s JFAK)']},
+ {id:'big', name:'Whole Assessment Flow', steps:['Care Under Fire','Establish security perimeter','Body substance isolation','Triage casualties','Verbalize MARCH PAWS','M: Massive hemorrhage','A: Airway','R: Respiration','C: Circulation','H: Hypothermia & head injuries','P: Pain','A: Antibiotics','W: Wounds','S: Splint fractures','Communicate (casualty, leadership, MEDEVAC)','Document on DD Form 1380','Prepare for evacuation']},
+ {id:'mh', name:'M: Massive Hemorrhage', steps:['Blood sweep: neck, axillary, inguinal, anterior, posterior, extremities','Assess effectiveness of CUF tourniquets','Deliberate TQ directly on skin, 2–3" above bleed','Second TQ side-by-side if bleeding not controlled','Pack wounds not amenable to TQ, hold pressure 3 min, pressure bandage','Pack junctional wounds / apply junctional TQ','Initial hemorrhagic shock assessment']},
+ {id:'air', name:'A: Airway Escalation', steps:['Assess for unobstructed airway','Identify traumatic or impending obstruction','Position: conscious sits up/leans forward, unconscious in recovery position','Suction if available and appropriate','Clear excess secretions','Cricothyroidotomy if previous measures fail (lidocaine if conscious)','Confirm placement with continuous EtCO2','Frequently reassess patency, SpO2, EtCO2']},
+ {id:'ndc', name:'R: Needle Decompression', steps:['Suspect tension pneumothorax (torso trauma/blast + signs)','Select 10 or 14 gauge, 3.25" needle/catheter','Insert at 5th ICS AAL or 2nd ICS MCL','Hold catheter 5–10 seconds','Remove needle, leave catheter in place','Reassess NDC effectiveness','Repeat at alternate approved site if failed','Consider decompressing the opposite side']},
+ {id:'tq', name:'C: Tourniquet Reassessment & Conversion', steps:['Reassess all prior tourniquets','Expose wound, determine if TQ still needed','If still needed: second TQ on skin 2–3" above, then loosen first','Confirm bleeding control','Check distal pulse (if no amputation)','Tighten or add second TQ if bleeding or pulse remains','Convert only if: not in shock, closely monitored, not an amputation','Mark all tourniquets with time of application','Document TQ times on DD Form 1380']},
+ {id:'pain', name:'P: Ketamine for Non-Mission-Capable', steps:['Check for drug allergies','Document mental status using AVPU','Disarm casualty / consider disconnecting comms','Administer ketamine or esketamine','Monitor airway, breathing, circulation, mentation, pain response','Avoid benzodiazepine co-administration']},
+ {id:'evac', name:'Communication → Evacuation', steps:['Communicate with the casualty','Report lines 3, 4, 5 of MEDEVAC request to tactical leadership','Relay MIST report to MEDEVAC personnel','Document all findings/treatments on DD 1380, attach to casualty','Place and secure casualty on litter','Secure loose bandages, equipment, hypothermia wraps, straps','Stage casualties, identify litter teams','Maintain security/safety at evacuation point']}
+];
+
+const MARCH = [
+ ['M','Massive hemorrhage',['massive','hemorrhage','bleed']],
+ ['A','Airway',['airway']],
+ ['R','Respiration',['respiration','breathing','respiratory']],
+ ['C','Circulation',['circulation']],
+ ['H','Hypothermia & head injuries',['hypothermia','head']],
+ ['P','Pain',['pain']],
+ ['A','Antibiotics',['antibiotic']],
+ ['W','Wounds',['wound']],
+ ['S','Splinting fractures',['splint','fracture']]
+];
+
+/* ===================== STORAGE ===================== */
+const STORE_KEY='tta.v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY))||{}; }catch(e){ return {}; } }
+let DB = Object.assign({drills:{}, misses:{}, lanes:[], sims:[]}, load());
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }catch(e){} }
+function record(id, score, label){
+  const d = DB.drills[id] || (DB.drills[id]={runs:0,best:0,last:0,label:label||id,hist:[]});
+  d.runs++; d.last=score; d.best=Math.max(d.best,score); d.label=label||d.label;
+  d.hist.push({t:Date.now(), s:score}); if(d.hist.length>50) d.hist.shift();
+  save();
+}
+function miss(key){ DB.misses[key]=(DB.misses[key]||0)+1; save(); }
+
+/* ===================== HELPERS ===================== */
+const $ = s=>document.querySelector(s);
+const el = (h)=>{ const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; };
+const shuffle = a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const pct = x=>Math.round(x*100)+'%';
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setMain(h){ $('#main').innerHTML=h; window.scrollTo(0,0); }
+function modal(h){ $('#modal').innerHTML='<div class="modal" onclick="if(event.target===this)closeModal()"><div class="card">'+h+'</div></div>'; }
+function closeModal(){ $('#modal').innerHTML=''; }
+
+/* ===================== NAV ===================== */
+const VIEWS = [['home','Home'],['checklist','Checklist'],['drills','Drills'],['sim','Simulator'],['lane','Lane Self-Check'],['progress','Progress']];
+let laneTimer=null;
+function go(v, arg){
+  if(laneTimer && v!=='lane'){ /* keep timer running in background */ }
+  $('#nav').innerHTML = VIEWS.map(([k,n])=>`<button class="${k===v||(v.startsWith('d-')&&k==='drills')?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+  (VIEW_FN[v]||VIEW_FN.home)(arg);
+}
+function countdown(){
+  const test = new Date(2027,0,10); const now=new Date(); now.setHours(0,0,0,0);
+  const d = Math.round((test-now)/86400000);
+  $('#count').textContent = d>0 ? `${d} day${d===1?'':'s'} to test (Jan 10)` : d===0 ? 'Test day. You\'ve got this.' : '';
+}
+
+const DRILLS = [
+ {id:'d-march', t:'MARCH PAWS', d:'Put the sequence in order, then verbalize what every letter means (critical item).'},
+ {id:'d-crit', t:'Critical or Not?', d:'Every line of the sheet. Is it a "C" (no-go if missed) item?'},
+ {id:'d-quiz:meds', t:'Medications & Doses', d:'TXA, calcium, antibiotics, CWMP vs ketamine, hypertonic saline, plasma, lidocaine.'},
+ {id:'d-quiz:num', t:'Numbers & Criteria', d:'2–3 inches, 3 minutes, 5–10 seconds, 3 hours, 6 hours, 92%, 100 mmHg, 20%…'},
+ {id:'d-quiz:dec', t:'Decisions & Traps', d:'C-spine, eye shield, chest seals, positioning, pelvic binder, what to report to whom.'},
+ {id:'d-seq', t:'Procedure Sequences', d:'Click the steps of a procedure in the right order: CUF, M, airway, NDC, TQ conversion, ketamine, evac.'},
+ {id:'d-ndc', t:'Needle Decompression', d:'Pick the needle, then click the insertion site on the casualty\'s chest.'},
+ {id:'d-tq', t:'Tourniquet Conversion', d:'Can this tourniquet be converted to a dressing? Shock, monitoring, amputation, 6-hour rule.'},
+ {id:'d-nines', t:'Burns: Rule of Nines', d:'Estimate TBSA from the shaded burns, then decide fluids, antibiotics, dressings.'},
+ {id:'d-mist', t:'MIST & MEDEVAC Lines', d:'Sort facts into a MIST report, and into MEDEVAC lines 3, 4 and 5.'},
+ {id:'d-mixed', t:'Mixed Review (all quizzes)', d:'20 random questions from every quiz category. Good daily warm-up.'}
+];
+
+const VIEW_FN = {
+ home(){
+  const best = id=>{ const d=DB.drills[id]; return d? `Best ${pct(d.best)} · ${d.runs} run${d.runs>1?'s':''}` : 'Not tried yet'; };
+  setMain(`
+   <h1>Tactical Trauma Assessment Trainer</h1>
+   <p class="sub">Study drills built line-for-line from the CMC TCCC TTA Checklist (Abbreviated, 30 MAY 26). Everything saves on this computer.</p>
+   <div class="note"><b>Study plan to Jan 10:</b> now → Dec 20: drills daily (15–20 min, start with <i>Mixed Review</i> and <i>Critical or Not?</i>) ·
+   Dec 20 → Jan 3: <a href="#" onclick="go('sim');return false" style="color:var(--accent)">Simulator</a> in Walkthrough, then Practice mode · last week: Simulator in Test mode (aim for several GOs in a row). Use <b>Lane Self-Check</b> any time you practice hands-on with a buddy.</div>
+   <div class="card click" style="margin-bottom:6px;border-color:var(--accent)" onclick="go('sim')"><div class="t">▶ Scenario Simulator</div><div class="d">Work a full casualty from Care Under Fire to evacuation. 7 scenarios, live vitals, 30-minute clock, and a GO / NO-GO grade sheet against your checklist.</div></div>
+   <h2>Drills</h2>
+   <div class="grid">${DRILLS.map(d=>`<div class="card click" onclick="go('${d.id}')"><div class="t">${d.t}</div><div class="d">${d.d}</div><div class="s">${best(d.id)}</div></div>`).join('')}</div>
+   <h2>Also here</h2>
+   <div class="grid">
+    <div class="card click" onclick="go('checklist')"><div class="t">The Checklist</div><div class="d">All 5 pages with the critical items flagged. Has a recall mode that blurs every line until you click it.</div></div>
+    <div class="card click" onclick="go('lane')"><div class="t">Lane Self-Check (grade sheet)</div><div class="d">A buddy grades your hands-on run: 30-minute clock, 1st/2nd attempt, automatic GO / NO-GO.</div></div>
+    <div class="card click" onclick="go('progress')"><div class="t">Progress</div><div class="d">Scores over time and the questions you miss most.</div></div>
+   </div>
+   <p class="muted" style="margin-top:28px;font-size:12.5px">Study aid only. Your instructors and current CoTCCC guidelines are the authority. If anything here disagrees with what you're taught, go with your instructors.</p>`);
+ },
+
+ checklist(){
+  const ccount = ITEMS.filter(i=>i.c).length;
+  setMain(`
+   <h1>The Checklist</h1>
+   <p class="sub">${ITEMS.length} lines, <span class="crit">${ccount} critical</span>. A missed <span class="cbadge">C</span> item means no-go on the lane.</p>
+   <div class="row noprint" style="margin-bottom:8px">
+    <label><input type="checkbox" id="onlyC" onchange="renderChecklist()"> Critical items only</label>
+    <label style="margin-left:14px"><input type="checkbox" id="recall" onchange="renderChecklist()"> Recall mode (blur, click a line to reveal)</label>
+   </div>
+   <div class="note">Your sheet has one wording difference. Page 2 says convert a TQ only if the wound <b>could be</b> closely monitored. Page 3 item (b) says <b>"could not be"</b>. Page 2 is almost certainly right (*). Ask your instructor which wording the graders use.</div>
+   <div id="cl"></div>`);
+  renderChecklist();
+ },
+
+ drills(){
+  setMain(`<h1>Drills</h1><p class="sub">Pick one. Each run is scored and saved.</p>
+   <div class="grid">${DRILLS.map(d=>`<div class="card click" onclick="go('${d.id}')"><div class="t">${d.t}</div><div class="d">${d.d}</div></div>`).join('')}</div>`);
+ },
+ 'd-crit'(){ critDrill(); },
+ 'd-march'(){ marchDrill(); },
+ 'd-seq'(arg){ seqDrill(arg); },
+ 'd-ndc'(){ ndcDrill(); },
+ 'd-tq'(){ tqDrill(); },
+ 'd-nines'(){ ninesDrill(); },
+ 'd-mist'(){ mistDrill(); },
+ 'd-mixed'(){ quiz('mixed'); },
+ lane(){ laneView(); },
+ sim(){ simMenu(); },
+ progress(){ progressView(); }
+};
+// route 'd-quiz:cat'
+const _go = go;
+go = function(v,arg){ $('#main').classList.remove('wide'); if(typeof SIM!=='undefined' && SIM && v!=='simrun'){ simStopClock(); } if(v.startsWith('d-quiz:')){ $('#nav').innerHTML = VIEWS.map(([k,n])=>`<button class="${k==='drills'?'on':''}" onclick="go('${k}')">${n}</button>`).join(''); return quiz(v.split(':')[1]); } _go(v,arg); };
+
+function renderChecklist(){
+  const onlyC = $('#onlyC')?.checked, recall=$('#recall')?.checked;
+  $('#cl').className = recall?'recall':'';
+  $('#cl').innerHTML = CHECKLIST.map(s=>{
+    const its = s.items.map((it,i)=>({it,i})).filter(o=>!onlyC||o.it[1]);
+    if(!its.length) return '';
+    return `<div class="sec"><div class="hd">${s.letter?`<span class="letter ${s.letter.toLowerCase()}">${s.letter}</span>`:''}${s.title}<span class="pg">page ${s.page}</span></div>
+     ${its.map(o=>`<div class="item ${o.it[2]==='banner'?'banner':''}"><span class="slot">${o.it[1]?'<span class="cbadge">C</span>':''}</span><div class="txt" onclick="this.classList.toggle('rev')">${md(o.it[0])}</div></div>`).join('')}</div>`;
+  }).join('');
+}
+
+/* ===================== GENERIC QUIZ ===================== */
+function quiz(cat){
+  const pool = cat==='mixed' ? QBANK : QBANK.filter(q=>q.cat===cat);
+  // weight questions you've missed: put them first-ish
+  const weighted = shuffle(pool).sort((a,b)=>(DB.misses['q:'+b.q]||0)-(DB.misses['q:'+a.q]||0) + (Math.random()-.5)*2);
+  const qs = weighted.slice(0, Math.min(cat==='mixed'?20:pool.length, pool.length));
+  const title = cat==='mixed'?'Mixed Review':CATNAME[cat];
+  const id = cat==='mixed'?'d-mixed':'d-quiz:'+cat;
+  let i=0, right=0; const wrong=[];
+  function show(){
+    if(i>=qs.length){ return finish(); }
+    const q=qs[i]; const opts=shuffle(q.a.map((t,k)=>({t,ok:k===0})));
+    setMain(`<h1>${title}</h1><div class="qbox">
+      <div class="qtop"><span>Question ${i+1} of ${qs.length}</span><span>${right} correct</span></div>
+      <div class="prog"><i style="width:${i/qs.length*100}%"></i></div>
+      <div class="q">${esc(q.q)}</div>
+      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-ok="${o.ok?1:0}">${String.fromCharCode(65+k)}. ${esc(o.t)}</button>`).join('')}</div>
+      <div id="fb"></div></div>
+      <p class="muted" style="font-size:12.5px">Keys: A–D to answer, Enter for next.</p>`);
+    const btns=[...document.querySelectorAll('.opt')];
+    let answered=false;
+    const answer = b=>{
+      if(answered) return; answered=true;
+      const ok=b.dataset.ok==='1';
+      btns.forEach(x=>{ x.disabled=true; if(x.dataset.ok==='1') x.classList.add('ok'); });
+      if(ok) right++; else { b.classList.add('no'); wrong.push(q); miss('q:'+q.q); }
+      $('#fb').innerHTML = `<div class="why ${ok?'good':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> From the sheet: ${esc(q.why)}</div>
+        <div style="margin-top:14px"><button class="btn pri" id="nx">${i+1<qs.length?'Next →':'See results'}</button></div>`;
+      $('#nx').onclick=()=>{ i++; show(); }; $('#nx').focus();
+    };
+    btns.forEach(b=>b.onclick=()=>answer(b));
+    document.onkeydown = e=>{
+      const k=e.key.toUpperCase(); const idx=k.charCodeAt(0)-65;
+      if(!answered && k.length===1 && idx>=0 && idx<btns.length) answer(btns[idx]);
+    };
+  }
+  function finish(){
+    document.onkeydown=null;
+    const s=right/qs.length; record(id,s,title);
+    setMain(`<h1>${title}</h1><div class="qbox result">
+      <div class="big ${s>=.9?'go':s>=.7?'':'nogo'}">${pct(s)}</div><div class="muted">${right} of ${qs.length} correct</div>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" onclick="go('${id}')">Run again</button><button class="btn" onclick="go('drills')">All drills</button></div></div>
+      ${wrong.length?`<h2>Review what you missed</h2>${wrong.map(q=>`<div class="card" style="margin-bottom:8px"><div class="t">${esc(q.q)}</div><div style="color:var(--good)">✓ ${esc(q.a[0])}</div><div class="d" style="margin-top:4px">${esc(q.why)}</div></div>`).join('')}`:''}`);
+  }
+  show();
+}
+
+/* ===================== CRITICAL OR NOT ===================== */
+function critDrill(){
+  // balanced: all critical + equal number of non-critical
+  const crit = ITEMS.filter(i=>i.c), non = shuffle(ITEMS.filter(i=>!i.c && !i.banner));
+  const set = shuffle(shuffle(crit).slice(0,12).concat(non.slice(0,12)));
+  let i=0,right=0; const wrong=[];
+  function show(){
+    if(i>=set.length) return finish();
+    const it=set[i];
+    setMain(`<h1>Critical or Not?</h1><div class="qbox">
+     <div class="qtop"><span>${i+1} of ${set.length} · Section: ${esc(it.sec.title)}</span><span>${right} correct</span></div>
+     <div class="prog"><i style="width:${i/set.length*100}%"></i></div>
+     <div class="q" style="font-weight:400">${md(it.text)}</div>
+     <div class="row"><button class="btn pri" id="bc" style="background:var(--crit);border-color:var(--crit);color:#fff">C: Critical (C)</button><button class="btn" id="bn">Not critical (N)</button></div>
+     <div id="fb"></div></div>`);
+    let done=false;
+    const ans = sayC=>{
+      if(done) return; done=true;
+      const ok = sayC===it.c; if(ok) right++; else { wrong.push(it); miss('c:'+it.key); }
+      $('#fb').innerHTML=`<div class="why ${ok?'good':'bad'}"><b>${ok?'Correct':'Wrong'}:</b> this line is ${it.c?'<span class="crit">CRITICAL</span>. Missing it is a no-go.':'not marked critical (still graded).'}</div>
+       <div style="margin-top:12px"><button class="btn pri" id="nx">Next →</button></div>`;
+      $('#nx').onclick=()=>{i++;show();}; $('#nx').focus();
+    };
+    $('#bc').onclick=()=>ans(true); $('#bn').onclick=()=>ans(false);
+    document.onkeydown=e=>{ if(e.key==='c'||e.key==='C') ans(true); if(e.key==='n'||e.key==='N') ans(false); };
+  }
+  function finish(){
+    document.onkeydown=null; const s=right/set.length; record('d-crit',s,'Critical or Not?');
+    setMain(`<h1>Critical or Not?</h1><div class="qbox result"><div class="big ${s>=.9?'go':''}">${pct(s)}</div><div class="muted">${right} of ${set.length}</div>
+     <div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" onclick="go('d-crit')">Run again</button><button class="btn" onclick="go('checklist')">Study the critical list</button></div></div>
+     ${wrong.length?`<h2>Missed</h2>${wrong.map(it=>`<div class="item" style="border:1px solid var(--line);border-radius:8px;margin-bottom:6px"><span class="slot">${it.c?'<span class="cbadge">C</span>':''}</span><div class="txt">${md(it.text)}<div class="muted" style="font-size:12px">${esc(it.sec.title)}</div></div></div>`).join('')}`:''}`);
+  }
+  show();
+}
+
+/* ===================== MARCH PAWS ===================== */
+function marchDrill(){
+  let mistakes=0, idx=0;
+  const tiles = shuffle(MARCH.map((m,i)=>({i,m})));
+  function stage1(){
+    setMain(`<h1>MARCH PAWS, part 1: order</h1><p class="sub">Click the phases in the order you perform them.</p>
+     <div class="seqwrap"><div class="seqcol"><h4>Pick next</h4><div id="pool"></div></div><div class="seqcol"><h4>Your sequence</h4><div id="done"></div></div></div>
+     <p class="muted" id="mk">Mistakes: 0</p>`);
+    $('#pool').innerHTML = tiles.map(t=>`<button class="step" data-i="${t.i}">${t.m[1]}</button>`).join('');
+    document.querySelectorAll('#pool .step').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.i===idx){ b.remove(); $('#done').insertAdjacentHTML('beforeend',`<div class="step done"><span class="n">${MARCH[idx][0]}</span>${MARCH[idx][1]}</div>`); idx++; if(idx===MARCH.length) setTimeout(stage2,500); }
+      else { mistakes++; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); $('#mk').textContent='Mistakes: '+mistakes; }
+    });
+  }
+  function stage2(){
+    setMain(`<h1>MARCH PAWS, part 2: verbalize</h1><p class="sub">Type what each letter stands for. This is a critical item: "Verbalized the meaning of MARCH PAWS."</p>
+     <div class="qbox">${MARCH.map((m,i)=>`<div class="row" style="margin-bottom:8px"><span class="letter ${['m','c'].includes(m[0].toLowerCase())?m[0].toLowerCase():''}" style="width:30px;height:30px">${m[0]}</span><input type="text" id="mv${i}" style="flex:1" autocomplete="off"><span id="mr${i}" style="width:220px"></span></div>`).join('')}
+     <button class="btn pri" id="chk" style="margin-top:8px">Check</button></div>`);
+    $('#mv0').focus();
+    MARCH.forEach((m,i)=>$('#mv'+i).addEventListener('keydown',e=>{ if(e.key==='Enter'){ const n=$('#mv'+(i+1)); n?n.focus():$('#chk').click(); } }));
+    $('#chk').onclick=()=>{
+      let ok=0;
+      MARCH.forEach((m,i)=>{ const v=$('#mv'+i).value.toLowerCase(); const good = m[2].some(k=>v.includes(k)) && (m[0]!=='H' || (v.includes('hypo')&&v.includes('head')));
+        if(good) ok++; else miss('mp:'+m[1]);
+        $('#mr'+i).innerHTML = good?'<span style="color:var(--good)">✓</span>':`<span style="color:var(--bad)">✗ ${m[1]}</span>`; });
+      const s = (ok/MARCH.length)*0.6 + Math.max(0,1-mistakes/9)*0.4;
+      record('d-march',s,'MARCH PAWS');
+      $('#chk').outerHTML = `<div class="why ${ok===9&&!mistakes?'good':'bad'}" style="margin-top:12px">Order mistakes: ${mistakes} · Meanings: ${ok}/9 · Score ${pct(s)}${ok<9?'<br>H must include <b>both</b> hypothermia and head injuries.':''}</div>
+       <div class="row" style="margin-top:12px"><button class="btn pri" onclick="go('d-march')">Again</button><button class="btn" onclick="go('drills')">All drills</button></div>`;
+    };
+  }
+  stage1();
+}
+
+/* ===================== SEQUENCES ===================== */
+function seqDrill(id){
+  if(!id){
+    setMain(`<h1>Procedure Sequences</h1><p class="sub">Steps are shuffled. Click them in the order your sheet lists them.</p>
+     <div class="grid">${SEQS.map(s=>{const d=DB.drills['seq:'+s.id];return `<div class="card click" onclick="go('d-seq','${s.id}')"><div class="t">${s.name}</div><div class="d">${s.steps.length} steps</div><div class="s">${d?'Best '+pct(d.best):'Not tried yet'}</div></div>`;}).join('')}</div>`);
+    return;
+  }
+  const S = SEQS.find(s=>s.id===id); let idx=0, mistakes=0;
+  setMain(`<h1>${S.name}</h1><p class="sub">Click the next step. Wrong picks flash red.</p>
+   <div class="seqwrap"><div class="seqcol"><h4>Steps</h4><div id="pool"></div></div><div class="seqcol"><h4>Your order</h4><div id="done"></div></div></div>
+   <p class="muted" id="mk">Mistakes: 0</p><div id="fin"></div>`);
+  $('#pool').innerHTML = shuffle(S.steps.map((t,i)=>({t,i}))).map(o=>`<button class="step" data-i="${o.i}">${esc(o.t)}</button>`).join('');
+  document.querySelectorAll('#pool .step').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i===idx){ b.remove(); $('#done').insertAdjacentHTML('beforeend',`<div class="step done"><span class="n">${idx+1}.</span>${esc(S.steps[idx])}</div>`); idx++;
+      if(idx===S.steps.length){ const s=Math.max(0,1-mistakes/S.steps.length); record('seq:'+S.id,s,'Sequence: '+S.name);
+        $('#fin').innerHTML=`<div class="why ${mistakes?'':'good'}">Done with ${mistakes} mistake${mistakes===1?'':'s'}. Score ${pct(s)}.</div><div class="row" style="margin-top:12px"><button class="btn pri" onclick="go('d-seq','${S.id}')">Again</button><button class="btn" onclick="go('d-seq')">Other sequences</button></div>`; } }
+    else { mistakes++; miss('seq:'+S.id+':'+idx); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); $('#mk').textContent='Mistakes: '+mistakes+' (looking for step '+(idx+1)+')'; }
+  });
+}
+
+/* ===================== NDC ===================== */
+const NDC_GEO = (()=>{
+  const cx=200;
+  const ribY = (k,x)=> 74 + k*28 + 0.0008*Math.pow(x-cx,2);
+  return {cx, ribY, MCL:72, AAL:114};
+})();
+function ndcSvg(showGuides, marks){
+  const {cx,ribY,MCL,AAL}=NDC_GEO; let s='';
+  s+=`<svg id="chest" viewBox="0 0 400 470" width="460" style="max-width:100%;cursor:crosshair">`;
+  // arms (hanging at sides, slightly abducted so the armpit fold is visible)
+  s+=`<path d="M78 70 Q38 72 28 118 L14 440 L58 440 L66 140 Q70 124 74 118Z" fill="#b8917a" stroke="#8a6a55" stroke-width="2"/>`;
+  s+=`<path d="M322 70 Q362 72 372 118 L386 440 L342 440 L334 140 Q330 124 326 118Z" fill="#b8917a" stroke="#8a6a55" stroke-width="2"/>`;
+  // neck
+  s+=`<path d="M168 48 Q172 8 200 6 Q228 8 232 48" fill="#c9a185" stroke="#8a6a55" stroke-width="2"/>`;
+  // torso / chest wall
+  s+=`<path d="M78 70 Q120 48 168 44 L232 44 Q280 48 322 70 Q330 100 328 120 L332 440 L68 440 L72 120 Q70 100 78 70Z" fill="#c9a185" stroke="#8a6a55" stroke-width="2"/>`;
+  // armpit (anterior axillary fold) creases
+  s+=`<path d="M74 118 Q82 132 84 150" stroke="#7d5f4c" stroke-width="2" fill="none"/><path d="M326 118 Q318 132 316 150" stroke="#7d5f4c" stroke-width="2" fill="none"/>`;
+  // ribs 1..10 each side (rib 1 sits mostly behind the clavicle)
+  for(let k=1;k<=10;k++){
+    for(const side of [-1,1]){
+      let d=''; for(let dx=14; dx<=126; dx+=4){ const x=cx+side*dx; const y=ribY(k,x); d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' '; }
+      s+=`<path d="${d}" stroke="#9c7660" stroke-width="2.4" fill="none" opacity="${k===1?.45:.8}"/>`;
+    }
+  }
+  // clavicles
+  s+=`<path d="M192 80 Q150 92 86 74" stroke="#7d5f4c" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M208 80 Q250 92 314 74" stroke="#7d5f4c" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  // sternum
+  s+=`<rect x="190" y="80" width="20" height="200" rx="8" fill="#b48f76" stroke="#8a6a55"/>`;
+  // nipples (approx 4th ICS, MCL)
+  for(const side of [-1,1]){ const x=cx+side*MCL; s+=`<circle cx="${x}" cy="${(ribY(4,x)+ribY(5,x))/2}" r="5" fill="#9b6b5a"/>`; }
+  s+=`<text x="30" y="463" fill="#9aa3a8" font-size="14">Casualty's RIGHT</text><text x="262" y="463" fill="#9aa3a8" font-size="14">Casualty's LEFT</text>`;
+  if(showGuides){
+    for(const side of [-1,1]){
+      s+=`<line x1="${cx+side*MCL}" y1="70" x2="${cx+side*MCL}" y2="430" stroke="#5b9bd5" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${cx+side*MCL}" y="66" text-anchor="middle" fill="#7db8ef" font-size="12" font-weight="700">MCL</text>`;
+      s+=`<line x1="${cx+side*AAL}" y1="120" x2="${cx+side*AAL}" y2="430" stroke="#e0b84a" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${cx+side*AAL}" y="116" text-anchor="middle" fill="#e0b84a" font-size="12" font-weight="700">AAL</text>`;
+    }
+    // rib numbers on casualty's right side
+    for(let k=1;k<=8;k++){ const x=cx-128; s+=`<text x="${x-10}" y="${ribY(k,x)+4}" text-anchor="end" fill="#e6e8e6" font-size="10" opacity=".8">${k}</text>`; }
+  }
+  (marks||[]).forEach(m=>{ s+=`<circle cx="${m.x}" cy="${m.y}" r="${m.r||7}" fill="${m.fill||'none'}" stroke="${m.c}" stroke-width="3"/>${m.label?`<text x="${m.x+12}" y="${m.y+4}" fill="${m.c}" font-size="12" font-weight="700">${m.label}</text>`:''}`; });
+  return s+'</svg>';
+}
+function ndcTargets(side){ // side: -1 right, +1 left (casualty)
+  const {cx,ribY,MCL,AAL}=NDC_GEO;
+  const t=(x,k)=>({x, y:(ribY(k,x)+ribY(k+1,x))/2, k});
+  return [Object.assign(t(cx+side*MCL,2),{name:'2nd ICS, MCL'}), Object.assign(t(cx+side*AAL,5),{name:'5th ICS, AAL'})];
+}
+function ndcDrill(){
+  let round=0, score=0; const ROUNDS=5; const guides = {on:false};
+  const MOI = ['Gunshot wound to the chest','Fragmentation wounds to the torso from an IED blast','Primary blast injury, no external wounds','Stab wound to the upper chest'];
+  const SIGNS = ['increasing respiratory distress','decreased breath sounds on that side','SpO2 falling to 84%','weak radial pulse (shock)'];
+  function roundStart(){
+    if(round>=ROUNDS) return finish();
+    const side = Math.random()<.5?-1:1; const sideName = side<0?'RIGHT':'LEFT';
+    const scen = `${pick(MOI)}, ${sideName.toLowerCase()} side. Casualty has ${shuffle(SIGNS).slice(0,2).join(' and ')}.`;
+    let pts=0;
+    const needles = shuffle([['10 or 14 gauge, 3.25 inch',1],['18 gauge, 1.5 inch',0],['14 gauge, 2 inch',0],['22 gauge, 1 inch',0]]);
+    setMain(`<h1>Needle Decompression <span class="pill">round ${round+1} of ${ROUNDS}</span></h1>
+      <div class="note"><b>Scenario:</b> ${scen}</div>
+      <div class="qbox"><div class="q">Step 1: pick your needle/catheter</div>
+      <div class="opts">${needles.map((n,k)=>`<button class="opt" data-ok="${n[1]}">${n[0]}</button>`).join('')}</div><div id="fb"></div></div>`);
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(x.dataset.ok==='1') x.classList.add('ok');});
+      const ok=b.dataset.ok==='1'; if(ok) pts+=1; else { b.classList.add('no'); miss('ndc:needle'); }
+      $('#fb').innerHTML=`<div class="why ${ok?'good':'bad'}">${ok?'Correct.':'No.'} The sheet: 10-gauge or 14-gauge, 3.25-inch needle/catheter.</div><button class="btn pri" style="margin-top:10px" id="nx">Step 2: insertion site →</button>`;
+      $('#nx').onclick=()=>site(side,sideName,scen,pts);
+    });
+  }
+  function site(side,sideName,scen,pts){
+    setMain(`<h1>Needle Decompression <span class="pill">round ${round+1} of ${ROUNDS}</span></h1>
+      <div class="note"><b>Scenario:</b> ${scen}</div>
+      <p><b>Step 2:</b> click an approved insertion site on the casualty's <b>${sideName}</b> chest. Either approved site counts. You're facing the casualty.</p>
+      <div class="row noprint" style="margin-bottom:8px"><label><input type="checkbox" id="gd" ${guides.on?'checked':''}> Show MCL/AAL guide lines (easier)</label></div>
+      <div class="svgwrap" id="sw">${ndcSvg(guides.on)}</div><div id="fb"></div>`);
+    $('#gd').onchange=e=>{ guides.on=e.target.checked; $('#sw').innerHTML=ndcSvg(guides.on); bind(); };
+    function bind(){
+      const svg=$('#chest');
+      svg.onclick=ev=>{
+        const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+        const {ribY,cx}=NDC_GEO;
+        const clickedSide = p.x<cx?-1:1;
+        let hit=null;
+        for(const s of [-1,1]) for(const t of ndcTargets(s)){
+          const yTop=ribY(t.k,p.x), yBot=ribY(t.k+1,p.x);
+          if(Math.abs(p.x-t.x)<=18 && p.y>=yTop-4 && p.y<=yBot+4) hit={t,s};
+        }
+        const tg = ndcTargets(side);
+        let ok=false, msg;
+        if(hit && hit.s===side){ ok=true; msg=`Correct: <b>${hit.t.name}</b> on the casualty's ${sideName.toLowerCase()} side.`; }
+        else if(hit){ msg=`Right landmark (${hit.t.name}), <b>wrong side</b>. You're facing the casualty, so their ${sideName.toLowerCase()} is on <b>your ${side<0?'left':'right'}</b>.`; }
+        else if(clickedSide!==side){ msg=`Wrong side, and not an approved site. Their ${sideName.toLowerCase()} is on your ${side<0?'left':'right'}.`; }
+        else msg='Not an approved site. Use the <b>5th ICS in the AAL</b> or the <b>2nd ICS in the MCL</b>.';
+        if(ok) pts+=2; else miss('ndc:site');
+        svg.onclick=null;
+        $('#sw').innerHTML = ndcSvg(true,[{x:p.x,y:p.y,c:ok?'#4fb06d':'#e0524a',r:6,fill:ok?'#4fb06d':'#e0524a'}].concat(tg.map(t=>({x:t.x,y:t.y,c:'#4fb06d',r:11,label:t.name}))));
+        $('#fb').innerHTML=`<div class="why ${ok?'good':'bad'}">${msg}<br>Correct sites are circled in green. <span class="muted">(ICS = intercostal space, the space <i>below</i> the numbered rib. The 2nd ICS sits just below the 2nd rib; the nipple lies around the 4th ICS.)</span></div>
+          <button class="btn pri" style="margin-top:10px" id="nx">Step 3 →</button>`;
+        $('#nx').onclick=()=>step3(pts);
+      };
+    }
+    bind();
+  }
+  function step3(pts){
+    const qs=[{q:'Needle is in. What now?',a:['Hold catheter 5–10 seconds, remove needle, leave catheter in place','Remove both immediately','Leave needle and catheter in','Hold 60 seconds then remove both']},
+              {q:'Breathing does not improve after NDC. Next?',a:['Repeat NDC at the alternate approved site','Leave it, move to C','Re-insert in the same hole','Apply a non-vented seal over it']},
+              {q:'How do you judge whether NDC worked?',a:['Respiratory improvement, air release, SpO2 response, return of consciousness, or radial pulse','Only by the sound of air','Casualty says thank you','Chest X-ray']}];
+    const q=pick(qs); const opts=shuffle(q.a.map((t,k)=>({t,ok:k===0})));
+    $('#main').insertAdjacentHTML('beforeend',`<div class="qbox" style="margin-top:14px"><div class="q">Step 3: ${q.q}</div><div class="opts" id="o3">${opts.map(o=>`<button class="opt" data-ok="${o.ok?1:0}">${esc(o.t)}</button>`).join('')}</div><div id="fb3"></div></div>`);
+    document.querySelectorAll('#o3 .opt').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('#o3 .opt').forEach(x=>{x.disabled=true; if(x.dataset.ok==='1') x.classList.add('ok');});
+      const ok=b.dataset.ok==='1'; if(ok) pts+=1; else { b.classList.add('no'); miss('ndc:after'); }
+      score+=pts/4; round++;
+      $('#fb3').innerHTML=`<div class="muted" style="margin-top:10px">Round score: ${pts}/4</div><button class="btn pri" style="margin-top:10px" id="nx3">${round<ROUNDS?'Next round →':'Results'}</button>`;
+      $('#nx3').onclick=roundStart; $('#nx3').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    document.querySelector('#o3').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function finish(){
+    const s=score/ROUNDS; record('d-ndc',s,'Needle Decompression');
+    setMain(`<h1>Needle Decompression</h1><div class="qbox result"><div class="big ${s>=.9?'go':''}">${pct(s)}</div>
+      <div class="row" style="justify-content:center;margin-top:18px"><button class="btn pri" onclick="go('d-ndc')">Again</button><button class="btn" onclick="go('drills')">All drills</button></div></div>`);
+  }
+  roundStart();
+}
+
+/* ===================== TOURNIQUET CONVERSION ===================== */
+function tqDrill(){
+  const N=8; let i=0,right=0;
+  function gen(){
+    const c = {shock:Math.random()<.4, monitor:Math.random()<.7, amp:Math.random()<.3, hrs:pick([0.5,1,1.5,2,3,4,5,6.5,7,8]), lab:Math.random()<.3};
+    if(Math.random()<.35){ c.shock=false; c.monitor=true; c.amp=false; } // make "convert" cases common enough
+    return c;
+  }
+  function verdict(c){
+    if(c.hrs>6 && !c.lab) return [false,'Tourniquet in place more than 6 hours with no close monitoring and lab capability: <b>do not remove</b>.'];
+    const r=[]; if(c.shock) r.push('casualty is in shock'); if(!c.monitor) r.push('wound cannot be closely monitored'); if(c.amp) r.push('it is controlling bleeding from an amputated extremity');
+    if(r.length) return [false,'Do NOT convert: '+r.join('; ')+'.'];
+    return [true,'All three conditions are met: not in shock, can be closely monitored, not an amputation. <b>Convert</b> to a hemostatic or pressure dressing.'];
+  }
+  function show(){
+    if(i>=N) return finish();
+    const c=gen(); const [ans,exp]=verdict(c);
+    const yn=(b,good)=>`<b style="color:${b===good?'var(--good)':'var(--bad)'}">${b?'Yes':'No'}</b>`;
+    setMain(`<h1>Tourniquet Conversion <span class="pill">${i+1} of ${N}</span></h1>
+     <div class="qbox"><div class="q">Can this limb tourniquet be converted to a hemostatic/pressure dressing?</div>
+      <table class="t" style="max-width:520px"><tr><td>Casualty in shock?</td><td>${c.shock?'Yes':'No'}</td></tr>
+      <tr><td>Wound can be closely monitored?</td><td>${c.monitor?'Yes':'No'}</td></tr>
+      <tr><td>Traumatic amputation of that limb?</td><td>${c.amp?'Yes':'No'}</td></tr>
+      <tr><td>Time tourniquet has been on</td><td>${c.hrs} hour${c.hrs===1?'':'s'}</td></tr>
+      <tr><td>Close monitoring + lab capability available?</td><td>${c.lab?'Yes':'No'}</td></tr></table>
+      <div class="row" style="margin-top:16px"><button class="btn pri" id="y">Convert</button><button class="btn" id="n">Do not convert</button></div><div id="fb"></div></div>`);
+    let done=false;
+    const a=v=>{ if(done)return; done=true; const ok=v===ans; if(ok) right++; else miss('tq:'+(ans?'convert':'no'));
+      $('#fb').innerHTML=`<div class="why ${ok?'good':'bad'}"><b>${ok?'Correct.':'Wrong.'}</b> ${exp}</div><button class="btn pri" style="margin-top:10px" id="nx">Next →</button>`; $('#nx').onclick=()=>{i++;show();}; };
+    $('#y').onclick=()=>a(true); $('#n').onclick=()=>a(false);
+  }
+  function finish(){ const s=right/N; record('d-tq',s,'Tourniquet Conversion');
+    setMain(`<h1>Tourniquet Conversion</h1><div class="qbox result"><div class="big ${s>=.9?'go':''}">${pct(s)}</div><div class="muted">${right} of ${N}</div>
+    <div class="note" style="text-align:left">Rule: convert <b>only if</b> (a) not in shock, (b) the wound can be closely monitored, (c) the TQ is not controlling bleeding from an amputated extremity. Do not remove a TQ that has been on for <b>more than 6 hours</b> unless close monitoring and lab capability are available.</div>
+    <div class="row" style="justify-content:center"><button class="btn pri" onclick="go('d-tq')">Again</button><button class="btn" onclick="go('drills')">All drills</button></div></div>`); }
+  show();
+}
+
+/* ===================== RULE OF NINES ===================== */
+// Adult Rule of Nines (standard reference): head 9, each arm 9, anterior trunk 18, posterior trunk 18, each leg 18, perineum 1.
+const BODY = [
+ // id, label, pct, view, svg shape
+ ['hf','Head (front)',4.5,'f','<ellipse cx="100" cy="38" rx="24" ry="28"/>'],
+ ['tf','Chest & abdomen',18,'f','<rect x="66" y="72" width="68" height="120" rx="10"/>'],
+ ['raf','Right arm (front)',4.5,'f','<rect x="38" y="76" width="24" height="120" rx="10"/>'],
+ ['laf','Left arm (front)',4.5,'f','<rect x="138" y="76" width="24" height="120" rx="10"/>'],
+ ['rlf','Right leg (front)',9,'f','<rect x="68" y="204" width="30" height="150" rx="10"/>'],
+ ['llf','Left leg (front)',9,'f','<rect x="102" y="204" width="30" height="150" rx="10"/>'],
+ ['pe','Groin (perineum)',1,'f','<rect x="88" y="192" width="24" height="14" rx="4"/>'],
+ ['hb','Head (back)',4.5,'b','<ellipse cx="100" cy="38" rx="24" ry="28"/>'],
+ ['tb','Back',18,'b','<rect x="66" y="72" width="68" height="132" rx="10"/>'],
+ ['lab','Left arm (back)',4.5,'b','<rect x="38" y="76" width="24" height="120" rx="10"/>'],
+ ['rab','Right arm (back)',4.5,'b','<rect x="138" y="76" width="24" height="120" rx="10"/>'],
+ ['llb','Left leg (back)',9,'b','<rect x="68" y="208" width="30" height="146" rx="10"/>'],
+ ['rlb','Right leg (back)',9,'b','<rect x="102" y="208" width="30" height="146" rx="10"/>']
+];
+function bodySvg(burned){
+  const fig=(v,title,dx)=>`<g transform="translate(${dx},0)"><text x="100" y="378" text-anchor="middle" fill="#9aa3a8" font-size="13">${title}</text><text x="30" y="250" text-anchor="middle" fill="#9aa3a8" font-size="13" font-weight="700">${v==='f'?'R':'L'}</text><text x="170" y="250" text-anchor="middle" fill="#9aa3a8" font-size="13" font-weight="700">${v==='f'?'L':'R'}</text>${BODY.filter(b=>b[3]===v).map(b=>b[4].replace('/>',` class="region ${burned.has(b[0])?'burn':''}"><title>${b[1]}</title></`+b[4].match(/^<(\w+)/)[1]+'>')).join('')}</g>`;
+  return `<svg viewBox="0 0 440 390" width="520" style="max-width:100%">${fig('f','FRONT',0)}${fig('b','BACK',220)}</svg>`;
+}
+function ninesDrill(){
+  const N=5; let i=0, score=0;
+  const sets = [['tf','raf','rab'],['laf','lab','hf','hb'],['tb','rlb'],['rlf','llf','pe'],['hf','tf'],['raf','rab','laf','lab','tf'],['tb','llb','rlb','hb'],['rlf','rlb','llf','llb'],['tf','tb'],['hf','hb','raf']];
+  function show(){
+    if(i>=N) return finish();
+    const burned = new Set(pick(sets)); const tbsa = BODY.filter(b=>burned.has(b[0])).reduce((a,b)=>a+b[2],0);
+    const otherWound = Math.random()<.5; const face = burned.has('hf');
+    setMain(`<h1>Burns: Rule of Nines <span class="pill">${i+1} of ${N}</span></h1>
+     <p class="sub">Orange = burned (full surface of that region). Hover a region to see its name. ${otherWound?'Casualty <b>also</b> has an open fragmentation wound to the thigh.':'Casualty has <b>burns only</b>, no other wounds.'}</p>
+     <div class="svgwrap">${bodySvg(burned)}</div>
+     <div class="qbox" style="margin-top:14px"><div class="q">1) Estimated TBSA burned?</div>
+      <div class="row"><input type="number" id="tb" step="0.5" style="width:110px"> <b>%</b> <button class="btn pri" id="ck">Check</button></div><div id="f1"></div></div>
+     <div id="more"></div>`);
+    $('#tb').focus(); $('#tb').onkeydown=e=>{ if(e.key==='Enter') $('#ck').click(); };
+    let pts=0;
+    $('#ck').onclick=()=>{
+      const v=parseFloat($('#tb').value); if(isNaN(v)) return; $('#ck').disabled=true;
+      const ok=Math.abs(v-tbsa)<0.01; if(ok) pts++; else miss('nines:tbsa');
+      $('#f1').innerHTML=`<div class="why ${ok?'good':'bad'}">${ok?'Correct':'Answer'}: <b>${tbsa}%</b>. ${BODY.filter(b=>burned.has(b[0])).map(b=>b[1]+' '+b[2]+'%').join(' + ')}</div>`;
+      const Q=[
+        {q:'2) Fluid resuscitation?', a: tbsa>20?['Yes: >20% TBSA, start fluids once IV/IO access is established','No: under the threshold']:['No: 20% or less, no burn fluid resuscitation required','Yes: start burn fluids'], why:'If burns are >20% TBSA, start fluid resuscitation when IV/IO access is established.'},
+        {q:'3) Antibiotics?', a: otherWound?['Yes: for the open combat wound (not for the burns)','No: burns never get antibiotics, so skip it']:['No: do not give antibiotics for burns alone','Yes: Ceftriaxone 2 g for the burns'], why: otherWound?'Antibiotics are given for all open combat wounds. The burns themselves don\'t require them.':'NOTE: Do not give antibiotics for burns alone.'},
+        {q:'4) Dressing?', a:['Dry sterile dressings, and prevent hypothermia','Wet saline dressings','Burn ointment, leave open','Hemostatic gauze packed into burns'], why:'Covered burns with dry sterile dressings and prevent hypothermia.'}
+      ];
+      if(face) Q.push({q:'5) The face is burned. What else?', a:['Monitor for inhalation injury; consider early airway intervention','Nothing extra','Pressure patch both eyes','Apply ice'], why:'Monitored facial burns for inhalation injury and consider early airway intervention.'});
+      let qi=0;
+      const nextQ=()=>{
+        if(qi>=Q.length){ const s=pts/(Q.length+1); score+=s; i++; $('#more').insertAdjacentHTML('beforeend',`<div class="row" style="margin:14px 0"><span class="muted">Round: ${pct(s)}</span><button class="btn pri" id="nr">${i<N?'Next casualty →':'Results'}</button></div>`); $('#nr').onclick=show; $('#nr').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+        const q=Q[qi]; const opts=shuffle(q.a.map((t,k)=>({t,ok:k===0}))); const id='q'+qi;
+        $('#more').insertAdjacentHTML('beforeend',`<div class="qbox" style="margin-top:12px"><div class="q">${q.q}</div><div class="opts" id="${id}">${opts.map(o=>`<button class="opt" data-ok="${o.ok?1:0}">${esc(o.t)}</button>`).join('')}</div><div id="${id}f"></div></div>`);
+        document.querySelectorAll('#'+id+' .opt').forEach(b=>b.onclick=()=>{
+          document.querySelectorAll('#'+id+' .opt').forEach(x=>{x.disabled=true; if(x.dataset.ok==='1') x.classList.add('ok');});
+          const ok=b.dataset.ok==='1'; if(ok) pts++; else { b.classList.add('no'); miss('nines:'+qi); }
+          $('#'+id+'f').innerHTML=`<div class="why ${ok?'good':'bad'}">${esc(q.why)}</div>`; qi++; nextQ();
+        });
+        document.getElementById(id).scrollIntoView({behavior:'smooth',block:'center'});
+      };
+      nextQ();
+    };
+  }
+  function finish(){ const s=score/N; record('d-nines',s,'Rule of Nines');
+    setMain(`<h1>Burns: Rule of Nines</h1><div class="qbox result"><div class="big ${s>=.9?'go':''}">${pct(s)}</div>
+    <div class="note" style="text-align:left">Adult Rule of Nines: head 9% · each arm 9% · front of trunk 18% · back of trunk 18% · each leg 18% · groin 1%. (Standard reference; the sheet just says "Estimated TBSA using Rule of Nines.")</div>
+    <div class="row" style="justify-content:center"><button class="btn pri" onclick="go('d-nines')">Again</button><button class="btn" onclick="go('drills')">All drills</button></div></div>`); }
+  show();
+}
+
+/* ===================== MIST & MEDEVAC ===================== */
+const MIST_CASES = [
+ {name:'IED strike', facts:[['IED blast, dismounted patrol','M'],['Right leg amputation below the knee','I'],['Fragmentation wounds to left arm','I'],['HR 128, RR 24, weak radial pulse','S'],['AVPU: Verbal','S'],['Tourniquet right thigh at 1412','T'],['TXA 2 g IV given','T'],['Ketamine given, allergies checked','T']]},
+ {name:'Gunshot to chest', facts:[['Gunshot wound, small arms fire','M'],['Penetrating wound left chest','I'],['SpO2 86%, RR 30','S'],['Decreased breath sounds left side','S'],['Vented chest seal applied','T'],['NDC left 5th ICS AAL','T'],['Ceftriaxone 2 g IV','T']]},
+ {name:'Vehicle rollover with fire', facts:[['Vehicle rollover with fire','M'],['Burns to chest, abdomen and both arms (~36% TBSA)','I'],['Suspected pelvic fracture','I'],['BP 92/60, HR 118','S'],['Pelvic binder applied','T'],['Dry sterile burn dressings, hypothermia wrap','T'],['IV fluids started','T']]},
+ {name:'Fall with head injury', facts:[['Fall from building, roughly 15 feet','M'],['Scalp laceration, suspected moderate/severe TBI','I'],['Unequal pupils','S'],['SpO2 91% on room air','S'],['Hemostatic gauze with gentle pressure to scalp','T'],['Head elevated 30 degrees','T'],['Hypertonic saline 250 mL 3%','T']]}
+];
+const LINE_FACTS = [
+ ['2 casualties: 1 urgent, 1 priority','3'],['1 urgent surgical casualty','3'],['Number of patients by precedence','3'],
+ ['Hoist needed','4'],['No special equipment required','4'],['Ventilator required','4'],['Extraction equipment required','4'],
+ ['1 litter, 1 ambulatory','5'],['2 litter patients','5'],['Number of patients by type (litter/ambulatory)','5'],
+ ['Grid coordinates of pickup site','x'],['Radio frequency and call sign','x'],['Pickup site marked with VS-17 panel','x'],['Possible enemy in the area','x'],['Nationality/status of patients','x']
+];
+function sortDrill(title, sub, facts, bins, labels, onDone){
+  let answered=0, right=0;
+  setMain(`<h1>${title}</h1><p class="sub">${sub}</p><div class="qbox" style="max-width:900px">${facts.map((f,i)=>`<div class="fact" id="f${i}"><span class="ft">${esc(f[0])}</span><span class="bins">${bins.map(b=>`<button class="btn small" data-i="${i}" data-b="${b}">${labels[b]}</button>`).join('')}</span></div>`).join('')}<div id="fb"></div></div>`);
+  document.querySelectorAll('.bins button').forEach(btn=>btn.onclick=()=>{
+    const i=+btn.dataset.i, f=facts[i], row=$('#f'+i); if(row.dataset.done) return; row.dataset.done=1; answered++;
+    const ok=btn.dataset.b===f[1]; if(ok) right++; else miss('sort:'+f[0]);
+    row.classList.add(ok?'ok':'no');
+    row.querySelector('.bins').innerHTML = ok?`<b style="color:var(--good)">${labels[f[1]]} ✓</b>`:`<b style="color:var(--bad)">✗</b> <b style="color:var(--good)">${labels[f[1]]}</b>`;
+    if(answered===facts.length) onDone(right/facts.length);
+  });
+}
+function mistDrill(){
+  setMain(`<h1>MIST & MEDEVAC Lines</h1>
+   <div class="note">The sheet requires: report <b>lines 3, 4 and 5</b> of the MEDEVAC request to <b>tactical leadership</b>, and relay a <b>MIST report</b> to <b>MEDEVAC personnel</b> (critical item).
+   MIST = <b>M</b>echanism of injury, <b>I</b>njuries found, <b>S</b>igns (vitals), <b>T</b>reatment given. Lines 3/4/5 = patients by precedence / special equipment / patients by type (litter vs ambulatory).
+   <span class="muted">These definitions are standard references, not printed on your sheet. Confirm the exact format with your instructor.</span></div>
+   <div class="grid">
+    <div class="card click" onclick="mistRun()"><div class="t">MIST sort</div><div class="d">Random casualty. Put each fact in M, I, S or T.</div></div>
+    <div class="card click" onclick="linesRun()"><div class="t">MEDEVAC lines 3 / 4 / 5</div><div class="d">Which line does each fact belong to, or is it not part of lines 3–5?</div></div>
+    <div class="card click" onclick="whoRun()"><div class="t">Who gets what?</div><div class="d">Leadership, MEDEVAC crew, casualty card, casualty.</div></div>
+   </div>`);
+}
+function mistRun(){
+  const c=pick(MIST_CASES); const facts=shuffle(c.facts);
+  sortDrill('MIST sort: '+c.name,'Sort each fact into Mechanism, Injuries, Signs or Treatment.',facts,['M','I','S','T'],{M:'M',I:'I',S:'S',T:'T'},s=>{
+    record('d-mist',s,'MIST & MEDEVAC');
+    $('#fb').innerHTML=`<div class="why ${s===1?'good':'bad'}">Score ${pct(s)}. Relay this MIST to <b>MEDEVAC personnel</b>.</div><div class="row" style="margin-top:10px"><button class="btn pri" onclick="mistRun()">Another casualty</button><button class="btn" onclick="go('d-mist')">Back</button></div>`;
+  });
+}
+function linesRun(){
+  const facts=shuffle(LINE_FACTS).slice(0,10);
+  sortDrill('MEDEVAC lines 3 / 4 / 5','Assign each fact to Line 3, 4 or 5, or "Other" if it belongs elsewhere in the request.',facts,['3','4','5','x'],{'3':'Line 3','4':'Line 4','5':'Line 5','x':'Other'},s=>{
+    record('d-mist',s,'MIST & MEDEVAC');
+    $('#fb').innerHTML=`<div class="why ${s===1?'good':'bad'}">Score ${pct(s)}. Line 3 = patients by precedence · Line 4 = special equipment · Line 5 = patients by type. These go to <b>tactical leadership</b>.</div><div class="row" style="margin-top:10px"><button class="btn pri" onclick="linesRun()">Again</button><button class="btn" onclick="go('d-mist')">Back</button></div>`;
+  });
+}
+function whoRun(){
+  const facts=shuffle([['Lines 3, 4 and 5 of the MEDEVAC request','L'],['MIST report','E'],['All findings and treatments (DD Form 1380)','D'],['Tourniquet application/conversion/removal times','D'],['Reassurance and what you are doing, if possible','C'],['Notification that casualty requires evacuation','L']]);
+  sortDrill('Who gets what?','Leadership, MEDEVAC crew, the DD 1380 card, or the casualty?',facts,['L','E','D','C'],{L:'Leadership',E:'MEDEVAC',D:'DD 1380',C:'Casualty'},s=>{
+    record('d-mist',s,'MIST & MEDEVAC');
+    $('#fb').innerHTML=`<div class="why ${s===1?'good':'bad'}">Score ${pct(s)}.</div><div class="row" style="margin-top:10px"><button class="btn pri" onclick="whoRun()">Again</button><button class="btn" onclick="go('d-mist')">Back</button></div>`;
+  });
+}
+
+/* ===================== LANE SELF-CHECK (grade sheet) ===================== */
+let LANE=null;
+function laneView(){
+  if(!LANE) LANE={state:{}, attempt:'1st', secs:30*60, running:false, notes:'', grader:'', started:false};
+  setMain(`<h1>Lane Self-Check</h1>
+   <p class="sub">For a hands-on practice run. A buddy reads along and taps each line as you do it: <b>blank → ✓ done → N/A</b> (N/A = doesn't apply to this scenario). Any critical <span class="cbadge">C</span> line left blank = <b class="nogo">NO-GO</b>.</p>
+   <div class="lanebar">
+     <span class="timer" id="tm"></span>
+     <button class="btn" id="ts"></button><button class="btn" onclick="laneResetTimer()">Reset clock</button>
+     <select id="att"><option>1st</option><option>2nd</option></select>
+     <input type="text" id="gr" placeholder="Grader name" style="width:150px">
+     <button class="btn pri" onclick="laneFinish()">Finish &amp; grade</button>
+     <button class="btn" onclick="laneClear()">Clear sheet</button>
+     <button class="btn" onclick="window.print()">Print</button>
+   </div>
+   <textarea id="ln" placeholder="Scenario / comments (e.g. GSW L thigh, junctional R groin, unconscious)" style="margin-top:12px"></textarea>
+   <div id="lane"></div>`);
+  $('#att').value=LANE.attempt; $('#att').onchange=e=>LANE.attempt=e.target.value;
+  $('#gr').value=LANE.grader; $('#gr').oninput=e=>LANE.grader=e.target.value;
+  $('#ln').value=LANE.notes; $('#ln').oninput=e=>LANE.notes=e.target.value;
+  $('#lane').innerHTML = CHECKLIST.map(s=>`<div class="sec"><div class="hd">${s.letter?`<span class="letter ${s.letter.toLowerCase()}">${s.letter}</span>`:''}${s.title}<span class="pg">page ${s.page}</span></div>
+    ${s.items.map((it,i)=>{const k=s.id+'.'+i;return `<div class="item ${it[2]==='banner'?'banner':''}"><button class="tri" data-k="${k}"></button><span class="slot">${it[1]?'<span class="cbadge">C</span>':''}</span><div class="txt">${md(it[0])}</div></div>`;}).join('')}</div>`).join('');
+  document.querySelectorAll('.tri').forEach(b=>{ paintTri(b); b.onclick=()=>{ const v=LANE.state[b.dataset.k]; LANE.state[b.dataset.k]= !v?'y':v==='y'?'na':undefined; paintTri(b); }; });
+  $('#ts').onclick=laneToggle; paintTimer();
+}
+function paintTri(b){ const v=LANE.state[b.dataset.k]; b.className='tri'+(v==='y'?' y':v==='na'?' na':''); b.textContent= v==='y'?'✓':v==='na'?'N/A':'—'; }
+function fmt(s){ const neg=s<0; s=Math.abs(s); return (neg?'-':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function paintTimer(){ const t=$('#tm'); if(!t) return; t.textContent=fmt(LANE.secs); t.className='timer'+(LANE.secs<=300?' low':''); const b=$('#ts'); if(b) b.textContent=LANE.running?'Pause':(LANE.started?'Resume':'Start 30:00'); }
+function laneToggle(){ LANE.running=!LANE.running; LANE.started=true; if(LANE.running){ laneTimer=setInterval(()=>{ LANE.secs--; paintTimer(); if(LANE.secs===0){ try{ new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play(); }catch(e){} } },1000); } else { clearInterval(laneTimer); laneTimer=null; } paintTimer(); }
+function laneResetTimer(){ clearInterval(laneTimer); laneTimer=null; LANE.running=false; LANE.started=false; LANE.secs=30*60; paintTimer(); }
+function laneClear(){ if(!confirm('Clear all marks on this sheet?')) return; laneResetTimer(); LANE.state={}; LANE.notes=''; laneView(); }
+function laneFinish(){
+  const missedC = ITEMS.filter(i=>i.c && LANE.state[i.key]!=='y' && LANE.state[i.key]!=='na');
+  const applicable = ITEMS.filter(i=>LANE.state[i.key]!=='na');
+  const done = applicable.filter(i=>LANE.state[i.key]==='y').length;
+  const used = 30*60 - LANE.secs; const overtime = LANE.secs<0;
+  const go = missedC.length===0 && !overtime;
+  const rec={t:Date.now(), attempt:LANE.attempt, grader:LANE.grader, notes:LANE.notes, go, done, total:applicable.length, used, missedC:missedC.map(i=>i.key)};
+  DB.lanes.push(rec); missedC.forEach(i=>miss('lane:'+i.key)); save();
+  if(laneTimer){ clearInterval(laneTimer); laneTimer=null; LANE.running=false; }
+  modal(`<div class="result" style="padding:10px"><div class="big ${go?'go':'nogo'}">${go?'GO':'NO-GO'}</div>
+    <div class="muted">${LANE.attempt} attempt · ${done}/${applicable.length} applicable lines done · time used ${fmt(used)}${overtime?' (<b class="nogo">over 30:00</b>)':''}</div></div>
+    ${missedC.length?`<h3 class="crit">Critical items missed (${missedC.length})</h3>${missedC.map(i=>`<div class="item" style="border:1px solid var(--line);border-radius:6px;margin-bottom:5px"><span class="slot"><span class="cbadge">C</span></span><div class="txt">${md(i.text)}<div class="muted" style="font-size:12px">${esc(i.sec.title)}</div></div></div>`).join('')}`:'<p style="text-align:center">All critical items done.</p>'}
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal();window.print()">Print sheet</button><button class="btn pri" onclick="closeModal()">Close</button></div>`);
+}
+
+/* ===================== PROGRESS ===================== */
+function progressView(){
+  const rows = Object.entries(DB.drills).sort((a,b)=>a[1].label.localeCompare(b[1].label));
+  const spark = h=>{ if(!h||h.length<2) return ''; const w=120,hh=26; const pts=h.slice(-15).map((p,i,a)=>`${(i/(a.length-1)*w).toFixed(1)},${(hh-p.s*hh).toFixed(1)}`).join(' '); return `<svg width="${w}" height="${hh}"><polyline points="${pts}" fill="none" stroke="#8fae5b" stroke-width="2"/></svg>`; };
+  const qm = Object.entries(DB.misses).filter(([k])=>k.startsWith('q:')).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const cm = Object.entries(DB.misses).filter(([k])=>k.startsWith('c:')||k.startsWith('lane:')).map(([k,n])=>[k.replace(/^(c|lane):/,''),n]).reduce((m,[k,n])=>{m[k]=(m[k]||0)+n;return m;},{});
+  const cmTop = Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>[ITEMS.find(i=>i.key===k),n]).filter(x=>x[0]);
+  setMain(`<h1>Progress</h1><p class="sub">Saved in this browser on this computer.</p>
+   <h2>Drills</h2>${rows.length?`<table class="t"><tr><th>Drill</th><th>Runs</th><th>Last</th><th>Best</th><th>Trend</th></tr>${rows.map(([k,d])=>`<tr><td>${esc(d.label)}</td><td>${d.runs}</td><td>${pct(d.last)}</td><td>${pct(d.best)}</td><td>${spark(d.hist)}</td></tr>`).join('')}</table>`:'<p class="muted">No drills yet.</p>'}
+   <h2>Simulator runs</h2>${(DB.sims||[]).length?`<table class="t"><tr><th>Date</th><th>Scenario</th><th>Mode</th><th>Result</th><th>Lines</th><th>Critical missed</th><th>Time</th></tr>${DB.sims.slice().reverse().map(r=>`<tr><td>${new Date(r.t).toLocaleString()}</td><td>${esc(r.title)}</td><td>${r.mode}</td><td class="${r.go?'go':'nogo'}"><b>${r.go?'GO':'NO-GO'}</b></td><td>${r.done}/${r.total}</td><td>${r.critMiss}</td><td>${fmt(r.real)}</td></tr>`).join('')}</table>`:'<p class="muted">No simulator runs yet.</p>'}
+   <h2>Lane self-checks</h2>${DB.lanes.length?`<table class="t"><tr><th>Date</th><th>Attempt</th><th>Result</th><th>Lines</th><th>Time</th><th>Scenario</th></tr>${DB.lanes.slice().reverse().map(l=>`<tr><td>${new Date(l.t).toLocaleString()}</td><td>${l.attempt}</td><td class="${l.go?'go':'nogo'}"><b>${l.go?'GO':'NO-GO'}</b></td><td>${l.done}/${l.total}</td><td>${fmt(l.used)}</td><td>${esc(l.notes||'')}</td></tr>`).join('')}</table>`:'<p class="muted">No lane runs yet.</p>'}
+   <h2>Most-missed questions</h2>${qm.length?qm.map(([k,n])=>{const q=QBANK.find(x=>'q:'+x.q===k); return q?`<div class="card" style="margin-bottom:6px"><span class="pill">${n}×</span> <b>${esc(q.q)}</b><div style="color:var(--good)">✓ ${esc(q.a[0])}</div></div>`:'';}).join(''):'<p class="muted">Nothing missed yet.</p>'}
+   <h2>Critical items you miss</h2>${cmTop.length?cmTop.map(([it,n])=>`<div class="item" style="border:1px solid var(--line);border-radius:6px;margin-bottom:5px"><span class="pill">${n}×</span><span class="slot">${it.c?'<span class="cbadge">C</span>':''}</span><div class="txt">${md(it.text)}</div></div>`).join(''):'<p class="muted">Nothing yet.</p>'}
+   <div style="margin-top:30px"><button class="btn" onclick="if(confirm('Erase all saved progress?')){DB={drills:{},misses:{},lanes:[]};save();go('progress');}">Reset all progress</button></div>`);
+}
+
+/* =====================================================================
+   PHASE 2 — SCENARIO SIMULATOR
+   Every action credits checklist lines (ITEMS keys). Applicability per
+   scenario decides N/A. Grading = the checklist itself, GO/NO-GO on "C" lines.
+   ===================================================================== */
+const IT = Object.fromEntries(ITEMS.map(i=>[i.key,i]));
+const W = o=>Object.assign({bleed:'none', find:'visible', open:false}, o);
+
+const SCEN = [
+ {id:'s1', title:'Ambush: gunshot to the thigh',
+  covers:'CUF tourniquet then swap to a skin TQ, hemorrhagic shock (IV, TXA, blood, calcium), ketamine, IV antibiotics, no C-spine for penetrating trauma.',
+  brief:'Your squad takes small-arms fire from a tree line. PFC Diaz is down in the open, 20 m from cover, yelling. Bright red blood is pumping from his right thigh.',
+  fire:true, avpu:'A', missionCapable:false, pain:true, penetratingOnly:true, shock0:1, ago:0, capno:true,
+  wounds:[W({id:'w1',name:'GSW right thigh, bright red pulsing blood',limb:'RL',pos:['f',83,240],bleed:'massive',tq:true,open:true}),
+          W({id:'w2',name:'Fragment wound left forearm, minor oozing',limb:'LA',pos:['f',150,170],bleed:'minor',open:true,find:'sweep:extremities'})]},
+ {id:'s2', title:'Checkpoint: two casualties, junctional bleed',
+  covers:'Triage, junctional (groin) wound: pack + junctional TQ, a tourniquet that fails (second TQ side-by-side), packing a buttock wound, unconscious airway (recovery position, suction), severe shock.',
+  brief:'A vehicle runs your checkpoint and opens fire. Two of your soldiers are hit. SPC Reed is walking toward cover holding a grazed arm. SGT Okafor is down and not moving, bleeding heavily from the left groin and the right lower leg.',
+  fire:true, multi:true, avpu:'P', airwayObstruct:true, secretions:true, missionCapable:false, pain:false, penetratingOnly:true, shock0:1.5, tqFails:true, ago:0, capno:true,
+  triage:{q:'Two casualties. Who do you treat first?', opts:[['SGT Okafor: unresponsive, heavy bleeding from groin and leg',1],['SPC Reed: walking, talking, grazed arm',0]]},
+  wounds:[W({id:'w1',name:'GSW left groin, heavy bleeding (junctional)',pos:['f',112,203],bleed:'massive',junctional:true,open:true}),
+          W({id:'w2',name:'GSW right lower leg, pulsing',limb:'RL',pos:['f',83,300],bleed:'massive',tq:true,open:true}),
+          W({id:'w3',name:'GSW right buttock, steady bleeding',pos:['b',337,198],bleed:'moderate',pack:true,open:true,find:'sweep:posterior'})]},
+ {id:'s3', title:'Sniper: open chest wound',
+  covers:'Open and inspect body armor front and back, vented chest seals on every hole, tension pneumothorax after sealing (burp), needle decompression (needle, site, hold), failed first NDC → alternate site.',
+  brief:'A single sniper round hits LCpl Burke in the left chest, just below his plate. He drops in the open, coughing and struggling to breathe.',
+  fire:true, avpu:'A', noPO:true, missionCapable:false, pain:true, penetratingOnly:true, shock0:0, tension:true, tensionAfterSeal:true, ndcFailsFirst:true, side:'L', ago:0, capno:true,
+  wounds:[W({id:'w1',name:'Sucking chest wound, left chest (entry)',pos:['f',117,112],chest:true,open:true,bleed:'minor',find:'armor'}),
+          W({id:'w2',name:'Sucking exit wound, left upper back',pos:['b',305,112],chest:true,open:true,bleed:'minor',find:'armor'})]},
+ {id:'s4', title:'IED strike: polytrauma',
+  covers:'Amputation TQ (no distal pulse check, never convert), pelvic binder after blast, evisceration dressing, penetrating eye injury (acuity, rigid shield, antibiotic), facial burns, Rule of Nines >20% → fluids, blast = NOT penetrating-only.',
+  brief:'An IED detonates under the point man of your dismounted patrol, followed by sporadic fire. Pvt Alvarez is thrown 3 m. His right leg is gone below the knee, and his arms and face are burned.',
+  fire:true, avpu:'V', missionCapable:false, pain:true, penetratingOnly:false, blunt:true, pelvicFx:true, eye:true, burns:22.5, facialBurns:true, shock0:2, ago:0, capno:true,
+  burnRegions:['raf','laf','rab','lab','hf'],
+  wounds:[W({id:'w1',name:'Traumatic amputation, right leg below the knee',limb:'RL',pos:['f',83,300],bleed:'massive',tq:true,amp:true,open:true}),
+          W({id:'w2',name:'Fragment wounds to abdomen with evisceration (bowel exposed)',pos:['f',100,165],bleed:'minor',evisceration:true,open:true,find:'sweep:anterior'}),
+          W({id:'w3',name:'Metal fragment in right eye',pos:['f',91,33],eye:true,open:true,find:'eye'}),
+          W({id:'w4',name:'Burns: both arms (front and back) and face',pos:['f',150,120],burn:true})]},
+ {id:'s5', title:'Vehicle rollover: head injury',
+  covers:'Moderate/severe TBI (SpO2 ≥ 92%, SBP > 100, head up 30° when not in shock), herniation → hypertonic saline, repeated at 20 min, plasma for TBI with no hemorrhage, scalp bleeding (no packing), NPA + BVM at 10/min, wet clothing, splint around an impaled object, pelvic assessment.',
+  brief:'An MRAP rolls into a flooded wadi. You pull Cpl Nguyen out of the water. Nobody is shooting. He is unresponsive, breathing slowly with snoring sounds, and his scalp is bleeding.',
+  fire:false, avpu:'P', airwayObstruct:true, inadequateVent:true, wet:true, tbi:true, herniation:true, htsNoResponse:true, missionCapable:false, pain:false, penetratingOnly:false, blunt:true, shock0:0, ago:0, capno:false,
+  wounds:[W({id:'w1',name:'Scalp laceration, bleeding from wound edges',pos:['f',100,14],scalp:true,bleed:'minor',open:true,find:'head'}),
+          W({id:'w2',name:'Open fracture left forearm, wood splinter impaled in it',limb:'LA',pos:['f',150,170],fracture:true,impaled:true,open:true,bleed:'minor',find:'sweep:extremities'})]},
+ {id:'s6', title:'Patrol base: tourniquet 4 hours old',
+  covers:'No CUF (no enemy contact), reassess an old over-the-uniform TQ, convert it (all 3 conditions met, under 6 h), TXA window has passed (3 h), mission capable → CWMP + oral Cefadroxil.',
+  brief:'Another unit brings PFC Hale into your patrol base. A buddy put a tourniquet over his sleeve, high on the left arm, for a gunshot wound to the forearm 4 hours ago. He is alert, talking and asking for water. He looks stable.',
+  fire:false, avpu:'A', missionCapable:true, pain:true, penetratingOnly:true, shock0:0, convertible:true, ago:240, capno:true,
+  existingTQ:{limb:'LA', agoMin:240},
+  wounds:[W({id:'w1',name:'GSW left forearm (bleeding controlled by the old tourniquet)',limb:'LA',pos:['f',150,170],bleed:'massive',tq:true,open:true})]},
+ {id:'s7', title:'Under fire: casualty in traumatic arrest',
+  covers:'Short scenario. Torso trauma with no pulse and no breathing: consider bilateral needle decompression before discontinuing care.',
+  brief:'During a raid, SSgt Cole is hit several times in the chest and abdomen. When you reach him he is not moving.',
+  fire:true, avpu:'U', arrest:true, missionCapable:false, pain:false, penetratingOnly:true, shock0:4, ago:0, capno:true,
+  only:['cuf.0','cuf.2','tfc.0','tfc.1','tfc.3','m.0','a.0','r.0','r.1','c.11','cpr.0','c.21','com.1','doc.0'],
+  wounds:[W({id:'w1',name:'Multiple GSWs to the chest',pos:['f',100,105],chest:true,open:true,bleed:'minor',find:'armor'}),
+          W({id:'w2',name:'GSW to the abdomen',pos:['f',95,168],open:true,bleed:'minor',find:'sweep:anterior'})]}
+];
+
+/* ---------- applicability (which checklist lines apply to this scenario) ---------- */
+const conscious = sc=>sc.avpu==='A'||sc.avpu==='V';
+const canPO = sc=>conscious(sc) && sc.shock0===0 && !sc.noPO;
+const hasTQBleed = sc=>sc.wounds.some(w=>w.tq && w.bleed==='massive');
+const anyTQ = (sc,st)=>hasTQBleed(sc) || st.tqs.length>0;
+const cufTQ = st=>st.tqs.some(q=>q.type==='cuf');
+const openWound = sc=>sc.wounds.some(w=>w.open);
+const ketaPath = sc=>sc.pain && !sc.missionCapable;
+const AP = {
+ 'cuf.0':s=>s.fire,'cuf.1':s=>s.fire,'cuf.2':s=>s.fire,'cuf.3':s=>s.fire&&!!s.burning,'cuf.4':s=>s.fire&&hasTQBleed(s),
+ 'tfc.2':s=>!!s.multi,
+ 'm.1':(s,t)=>cufTQ(t)||!!s.existingTQ, 'm.2':(s,t)=>hasTQBleed(s)&&(!(cufTQ(t)||s.existingTQ)||!!s.tqFails), 'm.3':s=>!!s.tqFails,
+ 'm.4':s=>s.wounds.some(w=>w.pack), 'm.5':s=>s.wounds.some(w=>w.junctional),
+ 'a.1':s=>!!s.airwayObstruct, 'a.2':s=>!!s.airwayObstruct&&conscious(s), 'a.3':s=>!conscious(s), 'a.4':s=>!!s.secretions, 'a.5':s=>!!s.secretions,
+ 'a.6':s=>!!s.cric, 'a.7':s=>!!s.cric, 'a.9':s=>!!s.penetratingOnly,
+ 'r.2':s=>!!s.tension, 'r.3':s=>s.wounds.some(w=>w.chest), 'r.4':()=>false, 'r.5':s=>!!s.tensionAfterSeal, 'r.6':s=>!!s.tension, 'r.7':s=>!!s.tension,
+ 'r.8':s=>!!s.tension, 'r.9':s=>!!s.ndcFailsFirst, 'r.10':s=>!!s.tension, 'r.11':s=>!!s.tension||s.wounds.some(w=>w.chest), 'r.12':s=>!!s.inadequateVent, 'r.14':s=>!!s.tension,
+ 'c.0':s=>!!s.blunt, 'c.1':s=>!!s.pelvicFx,
+ 'c.2':anyTQ,'c.3':anyTQ,'c.5':anyTQ,'c.9':anyTQ,'c.10':anyTQ,
+ 'c.4':(s,t)=>(cufTQ(t)||!!s.existingTQ)&&!s.convertible, 'c.18':(s,t)=>(cufTQ(t)||!!s.existingTQ)&&!s.convertible,
+ 'c.6':s=>s.wounds.some(w=>w.tq&&!w.amp), 'c.7':s=>!!s.tqFails, 'c.19':s=>!!s.tqFails, 'c.8':s=>!!s.convertible, 'c.20':s=>!!s.convertible,
+ 'c.12':s=>s.shock0>0||(!canPO(s)&&(openWound(s)||s.pain)), 'c.13':s=>s.shock0>0&&s.ago<180, 'c.14':s=>s.shock0>0, 'c.15':s=>s.shock0>0, 'c.16':s=>s.shock0>0, 'c.17':s=>!!s.refractory,
+ 'h.2':s=>!!s.wet, 'h.5':s=>s.shock0>0||(s.burns||0)>20||!!s.tbi,
+ 'h.7':s=>!!s.tbi,'h.8':s=>!!s.tbi,'h.9':s=>!!s.tbi,'h.10':s=>!!s.tbi,'h.11':s=>!!s.tbi&&s.shock0>0,'h.12':s=>!!s.tbi&&s.shock0===0,
+ 'h.13':s=>!!s.tbi&&!s.capno,'h.14':s=>!!s.tbi&&s.shock0===0,'h.15':s=>!!s.herniation,'h.16':s=>!!s.herniation,'h.17':s=>!!s.htsNoResponse,'h.18':s=>!!s.penTBI,'h.19':s=>s.wounds.some(w=>w.scalp),
+ 'h2.5':s=>!!s.eye,'h2.6':s=>!!s.eye,'h2.7':s=>!!s.eye,
+ 'p.1':ketaPath,'p.2':ketaPath,'p.4':ketaPath,'p.5':ketaPath,'p.3':s=>!!s.pain,
+ 'ab.0':openWound,'ab.1':openWound,
+ 'w.2':s=>s.wounds.some(w=>w.evisceration||w.impaled||w.amp),'w.3':s=>!!s.facialBurns,'w.4':s=>(s.burns||0)>0,'w.5':s=>(s.burns||0)>0,'w.6':s=>(s.burns||0)>20,'w.7':s=>(s.burns||0)>0,
+ 's.0':s=>s.wounds.some(w=>w.fracture),'s.1':s=>s.wounds.some(w=>w.fracture),
+ 'cpr.0':s=>!!s.arrest, 'com.0':conscious
+};
+function appl(key,S){ if(S.sc.only) return S.sc.only.includes(key); const f=AP[key]; return f? !!f(S.sc,S.st) : true; }
+const END_GRADED = new Set(['a.9','p.5','h.8','h2.0']);
+
+/* ---------- vitals model ---------- */
+const RATE = {massive:0.1, moderate:0.03};   // shock points per scenario-minute while uncontrolled
+function woundControlled(S,w){
+  const st=S.st, ws=st.w[w.id];
+  if(w.bleed==='none'||w.bleed==='minor') return true;
+  if(ws.converted||ws.packed||ws.jtq) return true;
+  if(w.scalp) return ws.gauze;
+  if(w.tq){ const act=st.tqs.filter(q=>q.limb===w.limb&&q.active&&q.eff); if(!S.sc.tqFails) return act.length>=1; return act.length>=2 || act.some(q=>q.type!=='cuf'); }
+  return false;
+}
+function shockLevel(S){ return Math.max(0, S.sc.shock0 + S.st.lost - S.st.units*1.0 - S.st.plasma*0.4); }
+function vitals(S){
+  const sc=S.sc, st=S.st; const sh=shockLevel(S);
+  if(sc.arrest) return {hr:0,sys:0,dia:0,rr:0,spo2:null,radial:'absent',avpu:'U',sh:5};
+  const tens = st.tensionActive? Math.min(40,(S.t-st.tensionStart)/60*2.2) : 0;
+  let spo2 = (sc.tension&&!st.tensionResolved&&!st.sealsAll? 92: 97) - tens;
+  if(sc.tbi && !st.o2) spo2 = Math.min(spo2, 89);
+  const hr = Math.round(86 + sh*19 + (st.tensionActive?14:0) - (sc.tbi&&st.herniating?20:0));
+  const sys = Math.round(126 - sh*21 - (st.tensionActive?tens*1.2:0) + (sc.tbi&&st.herniating?14:0));
+  const dia = Math.round(82 - sh*12);
+  const rr = Math.round((sc.tbi?9:16) + sh*3 + (st.tensionActive?12:0) + (sc.tension&&!st.sealsAll&&!st.tensionResolved?6:0));
+  const radial = sh<0.9?'strong': sh<1.9?'weak': sh<2.9?'thready':'absent';
+  const order='AVPU'; let a=Math.max(order.indexOf(sc.avpu), sh>=2?1:0, sh>=3?2:0, tens>18?2:0); if(st.ketamine&&a<1) a=1;
+  return {hr, sys, dia, rr, spo2:Math.max(55,Math.round(spo2)), radial, avpu:order[a]||'U', sh};
+}
+
+/* ---------- simulator state ---------- */
+let SIM=null, SIMCLOCK=null;
+function simNew(sc, mode){
+  const st = {phase: sc.fire?'CUF':'TFC', tqs:[], w:{}, lost:0, units:0, plasma:0, reassessUnits:0, iv:false, allergies:false, avpuDoc:false,
+    medsGiven:0, ketamine:false, benzo:false, txa:false, abx:false, hts:[], o2:false, bp:false, pulseOx:false, capnoOn:false, armorOpen:false,
+    sealed:{}, sealsAll:false, burped:false, tensionActive:false, tensionStart:0, tensionResolved:false, ndc:[], ndcFailed:false,
+    seen:{vitals:false}, neuro:[], tfcStart:0, herniating:!!sc.herniation, swept:new Set(), stagesSeen:new Set(), seqNotes:[], traps:[], actions:0, splinted:false, jPacked:false };
+  sc.wounds.forEach(w=>st.w[w.id]={revealed:w.find==='visible', packed:false, sealed:false, dressed:false, gauze:false, converted:false, jtq:false});
+  if(sc.existingTQ) st.tqs.push({limb:sc.existingTQ.limb, type:'cuf', t:-sc.existingTQ.agoMin*60, active:true, eff:true, marked:false});
+  SIM = {sc, mode, st, t:0, real:0, cred:new Set(), failed:{}, log:[], events:[], dead:null, ended:false, fb:null};
+  if(sc.tension && !sc.tensionAfterSeal){ st.tensionActive=true; }
+  simSay(sc.brief,'info');
+  if(sc.fire) simSay('You are under effective enemy fire.','bad'); else simSay('No enemy contact. You are in Tactical Field Care.','good');
+  if(sc.existingTQ) simSay('A tourniquet is on the left upper arm, over the sleeve. Nobody wrote a time on it. The buddy says it went on about 4 hours ago.','warn');
+  return SIM;
+}
+const S_ = ()=>SIM;
+function tfmt(sec){ sec=Math.max(0,Math.round(sec)); const h=Math.floor(sec/3600), m=Math.floor(sec/60)%60, s=sec%60; return (h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(s).padStart(2,'0'); }
+function sinceInjury(S){ return S.sc.ago*60 + S.t; }
+function simSay(text, cls){ const S=SIM; S.log.push({t:S.t, text, cls:cls||''}); }
+function cr(...keys){ const S=SIM; keys.forEach(k=>{ if(!S.failed[k]) S.cred.add(k); }); }
+function fail(key, why){ const S=SIM; if(!S.failed[key]) S.failed[key]=why; S.cred.delete(key); simFb(why,false); }
+function trap(why){ SIM.st.traps.push(why); simFb(why,false); }
+function simFb(msg, good){ const S=SIM; if(S.mode==='test') return; S.fb={msg, good}; if(!good) simSay('⚠ '+msg,'bad'); }
+function reveal(pred){ const S=SIM; const out=[]; S.sc.wounds.forEach(w=>{ const ws=S.st.w[w.id]; if(!ws.revealed && pred(w)){ ws.revealed=true; out.push(w); } }); out.forEach(w=>simSay('Found: '+w.name+'.','warn')); return out; }
+
+/* ---------- time ---------- */
+function advance(sec){
+  const S=SIM; if(!sec) return;
+  const step=15; let left=sec;
+  while(left>0 && !S.dead){
+    const d=Math.min(step,left); left-=d; S.t+=d;
+    S.sc.wounds.forEach(w=>{ if(RATE[w.bleed] && !woundControlled(S,w)) S.st.lost += RATE[w.bleed]*d/60; });
+    // scheduled events
+    S.events.filter(e=>!e.done && e.at<=S.t).forEach(e=>{ e.done=true; e.fn(S); });
+    // deterioration / death (not in walkthrough)
+    const v=vitals(S);
+    if(S.mode!=='walk' && !S.sc.arrest){
+      if(v.sh>=4.6){ S.dead='uncontrolled hemorrhage (hemorrhagic shock)'; }
+      else if(v.spo2!==null && v.spo2<=62 && S.st.tensionActive){ S.dead='untreated tension pneumothorax'; }
+    } else if(S.mode==='walk'){ S.st.lost=Math.min(S.st.lost, 3.6 - S.sc.shock0 + S.st.units + S.st.plasma*0.4); }
+  }
+  // neuro reminder (non-test)
+  if(S.st.phase==='TFC' && S.mode!=='test' && !S.sc.arrest){
+    const last = S.st.neuro.length? S.st.neuro[S.st.neuro.length-1] : S.st.tfcStart;
+    if(S.t-last > 600 && !S.st.neuroNag){ S.st.neuroNag=true; simSay('⏰ Over 10 minutes since the last neuro check. The sheet says every 5 to 10 minutes.','warn'); }
+  }
+  if(S.dead){ simSay('✖ The casualty has died: '+S.dead+'.','bad'); }
+}
+
+/* ---------- forms ---------- */
+function simForm(title, fields, onOk, intro){
+  modal(`<h3 style="margin-top:0">${title}</h3>${intro?`<p class="muted" style="margin-top:0">${intro}</p>`:''}<div class="fm">${fields.map(f=>`<div class="fl">${f.l}</div>`+
+    (f.type==='check'? f.opts.map(o=>`<label class="r"><input type="checkbox" name="${f.n}" value="${esc(o[0])}"> ${esc(o[1])}</label>`).join('')
+     : f.type==='number'? `<input type="number" step="0.5" name="${f.n}" style="width:120px">`
+     : f.type==='text'? `<input type="text" name="${f.n}" style="width:100%">`
+     : f.opts.map((o,i)=>`<label class="r"><input type="radio" name="${f.n}" value="${esc(o[0])}"> ${esc(o[1])}</label>`).join(''))).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="fok">Do it</button></div>`);
+  $('#fok').onclick=()=>{
+    const out={}; let missing=false;
+    fields.forEach(f=>{
+      if(f.type==='check') out[f.n]=[...document.querySelectorAll(`#modal input[name="${f.n}"]:checked`)].map(x=>x.value);
+      else if(f.type==='number'||f.type==='text'){ out[f.n]=document.querySelector(`#modal input[name="${f.n}"]`).value; if(out[f.n]==='') missing=true; }
+      else { const c=document.querySelector(`#modal input[name="${f.n}"]:checked`); if(!c) missing=true; else out[f.n]=c.value; }
+    });
+    if(missing){ $('#fok').textContent='Pick an answer for every question'; return; }
+    closeModal(); onOk(out);
+  };
+}
+const LIMBS=[['RA','Right arm'],['LA','Left arm'],['RL','Right leg'],['LL','Left leg']];
+const revealedW = (S,f)=>S.sc.wounds.filter(w=>S.st.w[w.id].revealed && (!f||f(w)));
+
+/* ---------- medications ---------- */
+const DRUGS = {
+ txa:{n:'TXA (tranexamic acid)', doses:['1 g','2 g'], routes:['Slow IV/IO push','IM','PO']},
+ calcium:{n:'Calcium', doses:['1 g','2 g'], routes:['IV/IO']},
+ cefadroxil:{n:'Cefadroxil', doses:['500 mg','1 g'], routes:['PO']},
+ cephalexin:{n:'Cephalexin', doses:['500 mg','1 g'], routes:['PO']},
+ ceftriaxone:{n:'Ceftriaxone', doses:['1 g','2 g'], routes:['IV/IO','IM','PO']},
+ cwmp:{n:'CWMP (Combat Wound Medication Pack)', doses:['One pack'], routes:['PO']},
+ ketamine:{n:'Ketamine', doses:['Per protocol'], routes:['IV/IO','IM/IN']},
+ esketamine:{n:'Esketamine', doses:['Per protocol'], routes:['IN']},
+ midazolam:{n:'Midazolam (benzodiazepine)', doses:['Per protocol'], routes:['IV/IO','IM']},
+ hts:{n:'Hypertonic saline', doses:['250 mL of 3%','250 mL of 5%','30 mL of 23.4%','250 mL of 23.4%','30 mL of 3%'], routes:['IV/IO over at least 10 minutes','IV/IO push']},
+ plasma:{n:'Plasma', doses:['1 unit','2 units'], routes:['IV/IO']}
+};
+function medForm(){
+  modal(`<h3 style="margin-top:0">Give medication</h3><div class="fm">
+    <div class="fl">Drug</div><select id="mdrug" style="width:100%">${Object.entries(DRUGS).map(([k,d])=>`<option value="${k}">${d.n}</option>`).join('')}</select>
+    <div class="fl">Dose</div><select id="mdose" style="width:100%"></select>
+    <div class="fl">Route</div><select id="mroute" style="width:100%"></select></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="fok">Give</button></div>`);
+  const fill=()=>{ const d=DRUGS[$('#mdrug').value]; $('#mdose').innerHTML=d.doses.map(x=>`<option>${x}</option>`).join(''); $('#mroute').innerHTML=d.routes.map(x=>`<option>${x}</option>`).join(''); };
+  $('#mdrug').onchange=fill; fill();
+  $('#fok').onclick=()=>{ const a={drug:$('#mdrug').value, dose:$('#mdose').value, route:$('#mroute').value}; closeModal(); simDo('meds',a); };
+}
+function giveMed(S,{drug,dose,route}){
+  const sc=S.sc, st=S.st, d=DRUGS[drug];
+  if(/IV|IO/.test(route) && !/IM/.test(route) && !st.iv){ simSay(`You have no IV/IO access for ${d.n} ${route}.`,'warn'); return false; }
+  simSay(`Gave ${d.n} ${dose} ${route}.`,'act');
+  if(!st.allergies && !st.medsGiven){ if(appl('p.0',S)) fail('p.0','Gave a medication before checking for drug allergies (critical).'); if(appl('ab.0',S)) fail('ab.0','Gave a medication before checking for drug allergies (critical).'); }
+  st.medsGiven++;
+  const mins = sinceInjury(S)/60;
+  if(drug==='txa'){
+    if(mins>180){ trap('TXA given more than 3 hours after injury. The sheet says no later than 3 hours.'); if(appl('c.13',S)) fail('c.13','TXA after the 3-hour window.'); return; }
+    if(!(sc.shock0>0)){ trap('TXA was not indicated: no hemorrhagic shock.'); return; }
+    if(dose==='2 g' && route==='Slow IV/IO push'){ cr('c.13'); st.txa=true; simFb('TXA 2 g slow IV/IO push, within 3 hours. Correct.',true); }
+    else fail('c.13','Wrong TXA dose/route. It is 2 g slow IV/IO push.');
+  } else if(drug==='calcium'){
+    if(st.units<1){ fail('c.15','Calcium is given AFTER the first transfused blood product.'); return; }
+    if(dose==='1 g') { cr('c.15'); simFb('1 g calcium after the first blood product. Correct.',true); } else fail('c.15','Calcium dose is 1 g.');
+  } else if(['cefadroxil','cephalexin','ceftriaxone'].includes(drug)){
+    if(!openWound(sc)){ trap('No open combat wound: antibiotics not indicated (and never for burns alone).'); return; }
+    const po = canPO(sc);
+    const goodPO = (drug==='cefadroxil'&&dose==='1 g'&&route==='PO') || (drug==='cephalexin'&&dose==='500 mg'&&route==='PO');
+    const goodIV = drug==='ceftriaxone'&&dose==='2 g'&&route!=='PO';
+    if(sc.eye && ((drug==='ceftriaxone'&&dose==='2 g'&&route!=='PO')||(drug==='cefadroxil'&&dose==='1 g'&&route==='PO'&&po))) cr('h2.7');
+    if(st.abx){ simSay('An antibiotic was already given.','warn'); return; }
+    st.abx=true;
+    if(po && goodPO){ cr('ab.1'); simFb('Casualty can take PO meds: '+(drug==='cefadroxil'?'Cefadroxil 1 g PO (preferred).':'Cephalexin 500 mg PO every 6 hours (alternative).'),true); }
+    else if(!po && goodIV){ cr('ab.1'); simFb('Casualty cannot take PO (shock/unconscious): Ceftriaxone 2 g IV/IO/IM. Correct.',true); }
+    else if(po) fail('ab.1','Casualty CAN take PO meds. The sheet calls for Cefadroxil 1 g PO (preferred) or Cephalexin 500 mg PO every 6 h.');
+    else fail('ab.1','Casualty CANNOT take PO (shock/unconscious). The sheet calls for Ceftriaxone 2 g IV/IO/IM.');
+  } else if(drug==='cwmp'){
+    if(!sc.pain){ trap('Analgesia not indicated for this casualty.'); return; }
+    if(sc.missionCapable && canPO(sc)){ cr('p.3'); simFb('Mission capable and able to take PO: CWMP. Correct.',true); }
+    else fail('p.3','CWMP is only for a mission-capable casualty who can take PO. This casualty needs ketamine/esketamine.');
+  } else if(drug==='ketamine'||drug==='esketamine'){
+    if(!sc.pain){ trap('Analgesia not indicated (casualty unresponsive).'); return; }
+    if(sc.missionCapable){ fail('p.3','Casualty is mission capable and can take PO. Use CWMP, not ketamine.'); return; }
+    if(!st.avpuDoc) fail('p.1','Mental status (AVPU) was not documented before ketamine.');
+    cr('p.3'); st.ketamine=true; if(st.benzo) fail('p.5','Ketamine co-administered with a benzodiazepine.');
+    simFb(d.n+' for a non-mission-capable casualty. Disarm him and monitor ABC, mentation and pain response.',true);
+  } else if(drug==='midazolam'){
+    st.benzo=true;
+    if(st.ketamine) fail('p.5','Benzodiazepine co-administered with ketamine/esketamine.');
+    else trap('Benzodiazepines are not on your checklist, and must not be combined with ketamine/esketamine.');
+  } else if(drug==='hts'){
+    const ok = ['250 mL of 3%','250 mL of 5%','30 mL of 23.4%'].includes(dose) && route==='IV/IO over at least 10 minutes';
+    if(!sc.herniation || !S.cred.has('h.15')){ trap('Hypertonic saline only when herniation is suspected (pupils/posturing identified). Never prophylactically.'); if(appl('h.16',S)&&!S.cred.has('h.16')) fail('h.16','Hypertonic saline given before herniation signs were identified (prophylactic).'); return; }
+    if(!ok){ fail(st.hts.length?'h.17':'h.16','Wrong hypertonic saline: 250 mL of 3% or 5%, or 30 mL of 23.4%, IV/IO over at least 10 minutes.'); return; }
+    if(!st.hts.length){ st.hts.push(S.t); cr('h.16'); simFb('Hypertonic saline for suspected herniation. Correct. If there is no response, repeat once in 20 minutes.',true);
+      if(sc.htsNoResponse) S.events.push({at:S.t+300, fn:S=>simSay('No improvement after the hypertonic saline: pupil still fixed and dilated.','warn')}); }
+    else if(st.hts.length===1){ if(S.t-st.hts[0] < 20*60){ fail('h.17','Repeat hypertonic saline is given ONCE, 20 minutes after the first dose if there is no response. You repeated it too early.'); } else { cr('h.17'); simFb('Repeat dose at 20 minutes for no response. Correct.',true); st.herniating=false; } st.hts.push(S.t); }
+    else trap('Hypertonic saline is repeated only once.');
+  } else if(drug==='plasma'){
+    if(sc.tbi && sc.shock0===0){ cr('h.12','h.5'); st.plasma += dose==='2 units'?2:1; simFb('Suspected TBI with no hemorrhage: 1–2 units of plasma. Correct.',true); }
+    else { st.plasma++; simSay('Plasma given.','act'); }
+  }
+}
+
+/* ---------- actions ---------- */
+// g = group, l = label, c = scenario seconds, k = checklist lines it can credit (used for hints)
+const ACTS = [
+ // CARE UNDER FIRE
+ {id:'returnFire', g:'Care Under Fire', l:'Return fire & take cover', c:30, k:['cuf.0'], run(S){ if(S.st.actions>0 && !S.cred.has('cuf.0')) fail('cuf.0','You must return fire and take cover before anything else.'); else cr('cuf.0'); simSay('You return fire, gain fire superiority, and get behind cover.','act'); }},
+ {id:'directCas', g:'Care Under Fire', l:'Direct casualty (stay engaged / self-aid / move to cover)', c:15, k:['cuf.1'], run(S){ cr('cuf.1'); simSay(conscious(S.sc)?'You shout at him to keep fighting if he can, or crawl to cover and apply self-aid.':'You shout instructions. He does not respond.','act'); }},
+ {id:'drag', g:'Care Under Fire', l:'Drag / carry casualty to cover', c:40, k:['cuf.2'], run(S){ cr('cuf.2'); simSay('You drag him to cover.','act'); }},
+ {id:'extract', g:'Care Under Fire', l:'Extract from burning & stop burning', c:30, k:['cuf.3'], run(S){ if(S.sc.burning){ cr('cuf.3'); simSay('You pull him clear and smother the flames.','act'); } else { simSay('Nothing is burning.','act'); } }},
+ {id:'tq', g:'Care Under Fire', also:'M — Massive hemorrhage', l:'Apply tourniquet…', c:45, k:['cuf.4','m.2','m.3','c.7','c.19'], form:S=>[{n:'limb',l:'Which limb?',opts:LIMBS},{n:'place',l:'Placement',opts:[['hasty','Over the uniform, high and tight / clearly above the bleeding'],['skin','Directly on skin, 2–3 inches above the wound'],['side','Second tourniquet side-by-side, just above the first'],['over','Directly over the wound'],['below','Below the wound']]}], run:tqRun},
+ {id:'beginTFC', g:'Care Under Fire', l:'▶ Fire suppressed: begin Tactical Field Care', c:0, k:[], run(S){ if(!S.cred.has('cuf.0')&&!S.failed['cuf.0']){ simSay('You are still taking effective fire. Return fire and take cover first.','warn'); return false; } S.st.phase='TFC'; S.st.tfcStart=S.t; simSay('Enemy fire is suppressed. You are now in Tactical Field Care.','good'); }},
+ // SETUP
+ {id:'security', g:'Tactical Field Care setup', l:'Establish security perimeter', c:20, k:['tfc.0'], run(S){ cr('tfc.0'); simSay('Security is set; you keep your situational awareness.','act'); }},
+ {id:'bsi', g:'Tactical Field Care setup', l:'Put on gloves (body substance isolation)', c:10, k:['tfc.1'], run(S){ cr('tfc.1'); simSay('Gloves on.','act'); }},
+ {id:'triage', g:'Tactical Field Care setup', l:'Triage casualties…', c:20, k:['tfc.2'], form:S=>S.sc.triage?[{n:'pick',l:S.sc.triage.q,opts:S.sc.triage.opts.map((o,i)=>[String(i),o[0]])}]:null, run(S,a){ if(!S.sc.multi){ simSay('There is only one casualty.','act'); return; } const ok=S.sc.triage.opts[+a.pick][1]; if(ok){ cr('tfc.2'); simFb('Correct: treat the life-threatening casualty first. The ambulatory casualty self-aids.',true); } else fail('tfc.2','Triage error: the unresponsive casualty with massive bleeding goes first.'); simSay('Triage done.','act'); }},
+ {id:'march', g:'Tactical Field Care setup', l:'Verbalize MARCH PAWS…', c:20, k:['tfc.3'], form:S=>MARCH.map((m,i)=>({n:'m'+i,l:m[0]+' stands for…',type:'text'})), run(S,a){ let ok=0; MARCH.forEach((m,i)=>{ const v=(a['m'+i]||'').toLowerCase(); if(m[2].some(k=>v.includes(k)) && (m[0]!=='H'||(v.includes('hypo')&&v.includes('head')))) ok++; }); if(ok===9){ cr('tfc.3'); simFb('MARCH PAWS verbalized correctly.',true); } else fail('tfc.3',`MARCH PAWS verbalized with ${9-ok} error(s): Massive hemorrhage, Airway, Respiration, Circulation, Hypothermia & head injuries, Pain, Antibiotics, Wounds, Splinting.`); simSay('You verbalize MARCH PAWS.','act'); }},
+ // M
+ {id:'sweep', g:'M — Massive hemorrhage', l:'Blood sweep…', c:60, k:['m.0'], form:S=>[{n:'areas',l:'Which areas do you sweep?',type:'check',opts:[['neck','Neck'],['axillary','Axillary (armpits)'],['inguinal','Inguinal (groin)'],['anterior','Anterior'],['posterior','Posterior'],['extremities','Extremities'],['scalp','Scalp']]}], run(S,a){
+    const set=new Set(a.areas); set.forEach(x=>S.st.swept.add(x));
+    simSay('Blood sweep: '+(a.areas.join(', ')||'nothing')+'.','act');
+    const f=reveal(w=>(w.find.startsWith('sweep:')&&set.has(w.find.slice(6))) || (w.find==='armor'&&S.st.armorOpen&&(set.has('anterior')||set.has('posterior'))) || (w.scalp&&set.has('scalp')));
+    if((set.has('anterior')||set.has('posterior')) && !S.st.armorOpen && S.sc.wounds.some(w=>w.find==='armor')) simSay('Body armor covers most of the torso. You can\'t sweep under the plates.','warn');
+    if(!f.length) simSay('No new bleeding found in those areas.','act');
+    const need=['neck','axillary','inguinal','anterior','posterior','extremities'];
+    if(need.every(x=>S.st.swept.has(x))) cr('m.0'); else { const miss_=need.filter(x=>!S.st.swept.has(x)); simFb('Blood sweep incomplete. Still missing: '+miss_.join(', ')+'.',false); }
+ }},
+ {id:'assessTQ', g:'M — Massive hemorrhage', l:'Assess effectiveness of CUF tourniquet(s)', c:20, k:['m.1'], run(S){ if(!S.st.tqs.length){ simSay('There is no tourniquet to assess.','act'); return; } cr('m.1'); tqStatus(S); }},
+ {id:'pack', g:'M — Massive hemorrhage', l:'Pack wound with hemostatic gauze + hold pressure…', c:0, k:['m.4','m.5'], form:S=>{ const ws=revealedW(S,w=>w.bleed!=='none'&&!w.burn&&!w.chest); if(!ws.length) return null; return [{n:'w',l:'Which wound?',opts:ws.map(w=>[w.id,w.name])},{n:'p',l:'Hold pressure for',opts:[['1','1 minute'],['3','3 minutes'],['10','10 minutes']]}]; }, run(S,a){
+    const w=S.sc.wounds.find(x=>x.id===a.w), ws=S.st.w[w.id]; advance(+a.p*60+40);
+    if(w.scalp){ fail('h.19','Do NOT pack a head wound cavity. Apply hemostatic gauze with gentle pressure.'); ws.gauze=true; return; }
+    simSay(`Packed ${w.name.split(',')[0]} with Combat Gauze, held pressure ${a.p} min${w.junctional?'':', applied a pressure bandage'}.`,'act');
+    if(w.tq){ simSay('This bleeding is on a limb that will take a tourniquet. Packing alone is not holding it.','warn'); return; }
+    if(+a.p!==3){ fail(w.junctional?'m.5':'m.4','Hold pressure for 3 minutes after packing.'); }
+    ws.packed=true; if(w.junctional){ S.st.jPacked=true; simSay('Bleeding slowed. A junctional tourniquet goes on next, without delay.','act'); if(S.st.w[w.id].jtq) cr('m.5'); }
+    else if(+a.p===3) cr('m.4');
+ }},
+ {id:'jtq', g:'M — Massive hemorrhage', l:'Apply junctional tourniquet', c:60, k:['m.5'], run(S){ const w=revealedW(S,w=>w.junctional)[0]; if(!w){ simSay('No junctional wound found (yet).','act'); return; } S.st.w[w.id].jtq=true; simSay('Junctional tourniquet applied over the groin wound.','act'); if(S.st.w[w.id].packed) cr('m.5'); else fail('m.5','Pack and dress the junctional wound with hemostatic dressing before (with) the junctional TQ.'); }},
+ {id:'shockA', g:'M — Massive hemorrhage', also:'C — Circulation', l:'Assess for hemorrhagic shock (radial pulse, mental status)', c:20, k:['m.6','c.11'], run(S){ S.st.seen.vitals=true; const v=vitals(S);
+    if(!S.st.stagesSeen.has('R')&&!S.st.stagesSeen.has('C')) cr('m.6'); else { cr('c.11'); if(!S.cred.has('m.6')) cr('m.6'); }
+    simSay(S.sc.arrest?'No radial or carotid pulse. Unresponsive.':`Radial pulse ${v.radial}, HR ~${v.hr}, mental status ${v.avpu}. ${v.sh>=1?'Signs of hemorrhagic shock.':'No signs of shock.'}`,'act'); }},
+ // A
+ {id:'airway', g:'A — Airway', l:'Assess airway', c:15, k:['a.0'], run(S){ cr('a.0'); const sc=S.sc; simSay(sc.arrest?'No breathing.': sc.airwayObstruct? (sc.secretions?'Snoring and gurgling. Blood and secretions in the mouth.':'Slow, snoring respirations. Tongue falling back.') : 'Talking. Airway is open.','act'); }},
+ {id:'obstr', g:'A — Airway', l:'Identify traumatic airway obstruction', c:10, k:['a.1'], run(S){ if(S.sc.airwayObstruct){ cr('a.1'); simSay('Airway obstruction identified.','act'); } else simSay('The airway is open. There is no obstruction.','act'); }},
+ {id:'sitUp', g:'A — Airway', l:'Let conscious casualty sit up / lean forward', c:15, k:['a.2'], run(S){ if(!conscious(S.sc)){ trap('He is unconscious and cannot protect his airway. Use the recovery position.'); return; } cr('a.2'); simSay('He sits up and leans forward, breathing easier.','act'); }},
+ {id:'recov', g:'A — Airway', l:'Recovery position (head back, chin away from chest)', c:20, k:['a.3'], run(S){ if(conscious(S.sc)){ simSay('He is conscious and protecting his own airway.','act'); return; } cr('a.3'); simSay('Recovery position. Head tilted back, chin away from chest.','act'); }},
+ {id:'suction', g:'A — Airway', l:'Suction / clear secretions', c:20, k:['a.4','a.5'], run(S){ if(!S.sc.secretions){ simSay('Nothing to suction.','act'); return; } cr('a.4','a.5'); simSay('Suctioned blood and secretions. Gurgling stops.','act'); }},
+ {id:'npa', g:'A — Airway', also:'R — Respiration', l:'NPA + ventilate with 1000 mL BVM…', c:40, k:['r.12','h.13'], form:S=>[{n:'rate',l:'Ventilation rate',opts:[['10','10 breaths/min, low tidal volume'],['20','20 breaths/min'],['30','30 breaths/min, large volumes']]}], run(S,a){
+    simSay(`NPA inserted, ventilating with a 1000 mL BVM at ${a.rate}/min.`,'act'); S.st.bvm=true;
+    if(S.sc.inadequateVent) cr('r.12'); else simSay('He was breathing adequately on his own.','warn');
+    if(appl('h.13',S)){ if(a.rate==='10') cr('h.13'); else fail('h.13','TBI with no EtCO2: ventilate at 10 breaths per minute, low tidal volume.'); } }},
+ {id:'cric', g:'A — Airway', l:'Surgical cricothyroidotomy…', c:120, k:['a.6'], form:S=>[{n:'lido',l:'Local anesthetic?',opts:[['yes','Lidocaine first'],['no','No lidocaine']]}], run(S,a){ if(!S.sc.cric){ trap('Cric not indicated: earlier airway measures (positioning, suction, NPA) are working.'); return; } cr('a.6'); S.st.cric=true; if(conscious(S.sc)&&a.lido!=='yes') fail('a.6','Use lidocaine on conscious casualties.'); }},
+ {id:'etco2c', g:'A — Airway', l:'Confirm airway placement with EtCO2', c:15, k:['a.7'], run(S){ if(!S.st.cric){ simSay('No surgical airway to confirm.','act'); return; } cr('a.7'); }},
+ {id:'cspine', g:'A — Airway', l:'Stabilize cervical spine', c:30, k:[], run(S){ if(S.sc.penetratingOnly){ fail('a.9','Do NOT perform C-spine stabilization for a casualty with only penetrating trauma.'); } else simSay('C-spine stabilized.','act'); }},
+ {id:'reAir', g:'A — Airway', l:'Reassess airway patency, SpO2, EtCO2', c:15, k:['a.8'], run(S){ cr('a.8'); const v=vitals(S); simSay(`Airway ${S.sc.airwayObstruct&&!S.cred.has('a.3')?'still noisy':'patent'}${S.st.pulseOx?`, SpO2 ${v.spo2}%`:''}.`,'act'); }},
+ // R
+ {id:'armor', g:'R — Respiration', l:'Open body armor, inspect torso front AND back', c:45, k:['r.0'], run(S){ S.st.armorOpen=true; cr('r.0'); simSay('Armor opened. You inspect the chest, abdomen and back.','act'); const f=reveal(w=>w.find==='armor'||w.find==='sweep:anterior'||w.find==='sweep:posterior'); if(!f.length) simSay('No torso wounds.','act'); }},
+ {id:'pox', g:'R — Respiration', l:'Assess breathing + apply pulse oximeter', c:20, k:['r.1'], run(S){ cr('r.1'); S.st.pulseOx=true; S.st.seen.vitals=true; const v=vitals(S); simSay(S.sc.arrest?'No respirations. No pulse ox reading.':`RR ${v.rr}, SpO2 ${v.spo2}%. ${S.st.tensionActive?'Labored breathing, decreased breath sounds on the left.':S.sc.tension&&!S.st.sealsAll?'Labored breathing, sucking sounds from the chest.':''}`,'act'); }},
+ {id:'suspectTP', g:'R — Respiration', l:'Declare suspected tension pneumothorax', c:5, k:['r.2'], run(S){ if(S.st.tensionActive){ cr('r.2'); simSay('Suspected tension pneumothorax: torso trauma, worsening distress, decreased breath sounds on one side, falling SpO2.','act'); } else simSay('No signs of tension pneumothorax right now.','act'); }},
+ {id:'seal', g:'R — Respiration', l:'Apply chest seal…', c:30, k:['r.3'], form:S=>{ const ws=revealedW(S,w=>w.chest&&!S.st.w[w.id].sealed); if(!ws.length) return null; return [{n:'w',l:'Which wound?',opts:ws.map(w=>[w.id,w.name])},{n:'type',l:'Seal type',opts:[['vented','Vented chest seal'],['non','Non-vented chest seal']]}]; }, run(S,a){
+    const w=S.sc.wounds.find(x=>x.id===a.w); S.st.w[w.id].sealed=true; simSay(`${a.type==='vented'?'Vented':'Non-vented'} chest seal on ${w.name.split(',')[0].toLowerCase()}.`,'act');
+    if(a.type!=='vented') fail('r.3','Use a VENTED chest seal. Non-vented only if no vented seal is available (you have vented seals).');
+    const all=S.sc.wounds.filter(w=>w.chest).every(w=>S.st.w[w.id].sealed);
+    if(all){ S.st.sealsAll=true; if(!S.failed['r.3']) cr('r.3'); }
+    if(S.sc.tensionAfterSeal && !S.st.tensionScheduled){ S.st.tensionScheduled=true; S.events.push({at:S.t+150, fn:S=>{ S.st.tensionActive=true; S.st.tensionStart=S.t; simSay('He is getting MORE short of breath. Restless, breathing fast'+(S.st.pulseOx?', SpO2 falling':'')+'.','warn'); }}); }
+ }},
+ {id:'burp', g:'R — Respiration', l:'Burp / remove chest seal', c:15, k:['r.5'], run(S){ if(!Object.values(S.st.w).some(x=>x.sealed)){ simSay('There is no chest seal.','act'); return; } if(!S.st.tensionActive){ simSay('You burp the seal. Nothing much happens: he was not getting worse.','act'); return; } cr('r.5'); S.st.burped=true; S.st.tensionActive=false; simSay('Air hisses out from under the seal. Breathing eases for a moment.','act');
+    S.events.push({at:S.t+120, fn:S=>{ if(!S.st.tensionResolved){ S.st.tensionActive=true; S.st.tensionStart=S.t; simSay('Distress is back and worse: trachea shifting, breath sounds absent on the left, SpO2 dropping.','warn'); } }}); }},
+ {id:'ndc', g:'R — Respiration', l:'Needle decompression…', c:45, k:['r.6','r.7','r.9'], form:S=>[{n:'side',l:'Side',opts:[['L',"Casualty's left"],['R',"Casualty's right"]]},{n:'needle',l:'Needle/catheter',opts:[['ok','10 or 14 gauge, 3.25 inch'],['18','18 gauge, 1.5 inch'],['14s','14 gauge, 2 inch']]},{n:'site',l:'Site',opts:[['aal5','5th ICS, anterior axillary line (AAL)'],['mcl2','2nd ICS, midclavicular line (MCL)'],['aal2','2nd ICS, AAL'],['mcl5','5th ICS, MCL'],['stern','4th ICS next to the sternum']]},{n:'hold',l:'Then',opts:[['ok','Hold catheter 5–10 s, remove needle, leave catheter in place'],['rm','Remove needle and catheter immediately'],['leave','Leave needle and catheter in']]}], run:ndcRun},
+ {id:'reNDC', g:'R — Respiration', l:'Reassess NDC effectiveness', c:15, k:['r.8','r.14'], run(S){ if(!S.st.ndc.length){ simSay('No needle decompression has been done.','act'); return; } cr('r.8','r.14'); const v=vitals(S); simSay(S.st.tensionResolved?`Improved: breathing easier, SpO2 ${v.spo2}%, radial pulse ${v.radial}.`:`NOT improved: SpO2 ${v.spo2}%, still in distress.`,'act'); }},
+ {id:'opp', g:'R — Respiration', l:'Consider decompressing the opposite side', c:10, k:['r.10'], run(S){ if(!S.sc.tension&&!S.sc.arrest){ simSay('Nothing suggests a tension pneumothorax.','act'); return; } cr('r.10'); simSay('Opposite side considered: single wound path, breath sounds present on the right. Not needed now.','act'); }},
+ {id:'monR', g:'R — Respiration', l:'Monitor for hypoxia / distress / hypotension / recurrent tension', c:10, k:['r.11'], run(S){ cr('r.11'); simSay('You keep watching his breathing, SpO2 and pulse.','act'); }},
+ {id:'capno', g:'R — Respiration', l:'Continuous SpO2 + EtCO2 monitoring (electronic monitoring)', c:30, k:['r.13','h2.9'], run(S){ cr('r.13','h2.9'); S.st.pulseOx=true; S.st.capnoOn=!!S.sc.capno; simSay(S.sc.capno?'Continuous SpO2 and EtCO2 monitoring running.':'No capnography in this kit. Continuous SpO2 monitoring is running.','act'); }},
+ // C
+ {id:'pelvis', g:'C — Circulation', l:'Assess for pelvic fracture', c:20, k:['c.0'], run(S){ cr('c.0'); simSay(S.sc.pelvicFx?'Pelvic pain on gentle exam, leg amputation from blast: suspected pelvic fracture.':'Pelvis stable, no pain. No pelvic fracture suspected.','act'); }},
+ {id:'binder', g:'C — Circulation', l:'Apply pelvic compression device', c:60, k:['c.1'], run(S){ S.st.binder=true; if(S.sc.pelvicFx){ cr('c.1'); simSay('Pelvic binder applied at the level of the greater trochanters.','act'); } else trap('No pelvic fracture is suspected. Binder not indicated.'); }},
+ {id:'reTQ', g:'C — Circulation', l:'Reassess all prior tourniquets', c:20, k:['c.2'], run(S){ if(!S.st.tqs.length){ simSay('No tourniquets on.','act'); return; } cr('c.2'); tqStatus(S); }},
+ {id:'expose', g:'C — Circulation', l:'Expose wound, decide if TQ still needed', c:30, k:['c.3'], run(S){ if(!S.st.tqs.length){ simSay('No tourniquets on.','act'); return; } cr('c.3'); S.st.exposed=true; simSay(S.sc.convertible?'Under the TQ: a through-and-through forearm wound. Not in shock, can be watched closely, no amputation. This TQ could be converted to a pressure dressing.':'The wound is still bleeding heavily under the tourniquet. The TQ is still needed.','act'); }},
+ {id:'loosen', g:'C — Circulation', l:'Loosen the over-the-uniform (first) tourniquet', c:15, k:['c.4','c.18'], run(S){ const old=S.st.tqs.find(q=>q.type==='cuf'&&q.active); if(!old){ simSay('There is no over-the-uniform tourniquet.','act'); return; }
+    const skin=S.st.tqs.find(q=>q.limb===old.limb&&q.active&&q!==old&&q.type!=='cuf'&&q.eff);
+    old.active=false; simSay('You loosen the over-the-uniform tourniquet.','act');
+    if(skin && woundControlled(S,S.sc.wounds.find(w=>w.limb===old.limb&&w.tq))){ cr('c.4','c.18'); simSay('The tourniquet on skin is holding. No bleeding.','act'); }
+    else if(S.sc.convertible && S.st.w.w1.converted){ simSay('The pressure dressing holds.','act'); }
+    else { fail('c.4','You loosened the first tourniquet before an effective tourniquet was on the skin 2–3 inches above the wound. Bleeding resumed!'); old.active=true; simSay('Bright red bleeding restarts. You re-tighten it.','bad'); } }},
+ {id:'confirm', g:'C — Circulation', l:'Confirm bleeding control', c:15, k:['c.5'], run(S){ const bad=S.sc.wounds.filter(w=>S.st.w[w.id].revealed&&!woundControlled(S,w)); if(bad.length){ simSay('STILL BLEEDING: '+bad.map(w=>w.name.split(',')[0]).join('; ')+'.','bad'); } else { cr('c.5'); simSay('All bleeding is controlled.','act'); } }},
+ {id:'distal', g:'C — Circulation', l:'Check distal pulse below tourniquet', c:15, k:['c.6'], run(S){ const w=S.sc.wounds.find(w=>w.tq&&S.st.tqs.some(q=>q.limb===w.limb&&q.active)); if(!w){ simSay('No tourniquet to check below.','act'); return; } if(w.amp){ simSay('Traumatic amputation: there is no distal pulse to check.','act'); return; } cr('c.6'); simSay(woundControlled(S,w)?'No distal pulse. Good.':'A distal pulse is still present and it is still bleeding. Tighten or add a second tourniquet.','act'); }},
+ {id:'tighten', g:'C — Circulation', l:'Tighten tourniquet', c:15, k:[], run(S){ const w=S.sc.wounds.find(w=>w.tq&&!woundControlled(S,w)&&S.st.tqs.some(q=>q.limb===w.limb&&q.active)); if(!w){ simSay('Tourniquets are already tight and effective.','act'); return; } simSay('You crank it tighter. Bleeding slows but does not stop. This needs a second tourniquet side-by-side.','act'); }},
+ {id:'convert', g:'C — Circulation', l:'Convert tourniquet to hemostatic/pressure dressing', c:300, k:['c.8','c.20'], run(S){ const q=S.st.tqs.find(q=>q.active); if(!q){ simSay('No tourniquet on.','act'); return; }
+    const sc=S.sc, w=sc.wounds.find(w=>w.limb===q.limb&&w.tq), hrs=(S.t-q.t)/3600, why=[];
+    if(vitals(S).sh>=1) why.push('casualty is in shock'); if(w&&w.amp) why.push('it controls bleeding from an amputation'); if(!sc.convertible&&!why.length) why.push('the wound is still bleeding heavily and needs the TQ'); if(hrs>6) why.push('it has been on more than 6 hours (no lab capability)');
+    if(why.length){ fail('c.8','Do NOT convert: '+why.join('; ')+'.'); return; }
+    cr('c.8','c.20'); S.st.w[w.id].converted=true; S.st.tqs.forEach(t=>{ if(t.limb===q.limb) t.active=false; }); simSay('Packed and applied a pressure dressing, then released the tourniquet and watched: no bleeding. Converted.','act'); }},
+ {id:'mark', g:'C — Circulation', l:'Mark all tourniquets with time of application', c:15, k:['c.9'], run(S){ if(!S.st.tqs.length){ simSay('No tourniquets to mark.','act'); return; } S.st.tqs.forEach(q=>q.marked=true); cr('c.9'); simSay('"T" and time written on every tourniquet.','act'); }},
+ {id:'iv', g:'C — Circulation', l:'Establish IV/IO access', c:90, k:['c.12'], run(S){ if(S.st.iv){ simSay('Already have access.','act'); return; } S.st.iv=true; if(appl('c.12',S)) cr('c.12'); else simSay('(Not strictly indicated: not in shock and can take PO meds.)','warn'); simSay('IV/IO access established.','act'); }},
+ {id:'meds', g:'C — Circulation', also:'P — Pain & meds', l:'Give medication… (TXA, calcium, antibiotics, analgesia, HTS, plasma)', c:30, k:['c.13','c.15','ab.1','p.3','h.16','h.17','h.12','h2.7'], custom:()=>medForm(), run:(S,a)=>giveMed(S,a)},
+ {id:'blood', g:'C — Circulation', l:'Transfuse 1 unit blood product (with fluid warmer)', c:300, k:['c.14','h.5'], run(S){ if(!S.st.iv){ simSay('No IV/IO access for a transfusion.','warn'); return false; }
+    if(S.st.units>0 && S.st.reassessUnits<S.st.units) fail('c.16','Reassess the casualty after EACH unit before giving the next.');
+    if(S.st.units>0 && vitals(S).sh<0.9 && S.st.reassessUnits>=S.st.units) fail('c.16','Resuscitation should stop once radial pulse, mental status or SBP target is met.');
+    if(!(S.sc.shock0>0)) trap('Blood products are for hemorrhagic shock. This casualty is not in shock.');
+    S.st.units++; cr('c.14','h.5'); simSay(`Unit ${S.st.units} of blood products transfused through a fluid warmer.`,'act'); if(S.st.units===1) simSay('Reminder: something is due after the first unit.','info'); }},
+ {id:'reUnit', g:'C — Circulation', l:'Reassess after blood unit (radial pulse, mentation, SBP)', c:20, k:['c.16'], run(S){ if(!S.st.units){ simSay('No blood given yet.','act'); return; } S.st.reassessUnits=S.st.units; cr('c.16'); const v=vitals(S); S.st.seen.vitals=true; simSay(v.sh<0.9?`Radial pulse ${v.radial}, mental status ${v.avpu}, SBP ~${v.sys}. TARGET MET: stop resuscitation.`:`Radial pulse ${v.radial}, mental status ${v.avpu}, SBP ~${v.sys}. Target not met yet.`,'act'); }},
+ {id:'bp', g:'C — Circulation', l:'Measure blood pressure', c:20, k:[], run(S){ S.st.bp=true; const v=vitals(S); simSay(S.sc.arrest?'No blood pressure.':`BP ${v.sys}/${v.dia}.`,'act'); }},
+ {id:'refr', g:'C — Circulation', l:'Assess refractory shock for untreated tension pneumothorax', c:20, k:['c.17'], run(S){ if(S.sc.refractory){ cr('c.17'); } else simSay('No refractory shock / no untreated tension pneumothorax.','act'); }},
+ {id:'notify', g:'C — Circulation', l:'Notify tactical leader: casualty requires evacuation', c:15, k:['c.21'], run(S){ cr('c.21'); simSay('Tactical leader notified that the casualty requires evacuation.','act'); }},
+ // H
+ {id:'hypo', g:'H — Hypothermia & head', l:'Minimize exposure, insulate from the ground', c:30, k:['h.0','h.1'], run(S){ cr('h.0','h.1'); simSay('Exposure minimized. Casualty insulated from the cold ground.','act'); }},
+ {id:'wet', g:'H — Hypothermia & head', l:'Replace wet clothing', c:60, k:['h.2'], run(S){ if(S.sc.wet){ cr('h.2'); simSay('Wet clothing cut away and replaced with dry layers.','act'); } else simSay('His clothes are dry.','act'); }},
+ {id:'warm', g:'H — Hypothermia & head', l:'Active warming + impermeable enclosure (heat not on skin)', c:60, k:['h.3','h.4','h2.2'], run(S){ cr('h.3','h.4','h2.2'); simSay('Active warming blanket (not directly on skin), sealed in an impermeable enclosure bag.','act'); }},
+ {id:'head', g:'H — Hypothermia & head', l:'Assess for head injury (mental status, wounds, vision)', c:30, k:['h.6','h2.3'], run(S){ cr('h.6','h2.3'); reveal(w=>w.find==='head'); simSay(S.sc.tbi?'Head injury: unresponsive, does not follow simple commands (well over 10 minutes since injury), scalp laceration, boggy swelling.':'No signs of head injury.','act'); }},
+ {id:'tbi', g:'H — Hypothermia & head', l:'Identify suspected moderate/severe TBI', c:10, k:['h.7'], run(S){ if(S.sc.tbi){ cr('h.7'); simSay('Suspected moderate/severe TBI: cannot follow simple instructions >10 min after injury, no other cause.','act'); } else simSay('Criteria for moderate/severe TBI are not met.','act'); }},
+ {id:'pupils', g:'H — Hypothermia & head', l:'Check pupils & posturing (herniation signs)', c:15, k:['h.15'], run(S){ if(S.sc.herniation&&S.st.herniating){ cr('h.15'); simSay('Right pupil fixed and dilated, extensor posturing: signs of HERNIATION.','warn'); } else simSay('Pupils equal and reactive. No posturing.','act'); }},
+ {id:'o2', g:'H — Hypothermia & head', l:'Oxygen to keep SpO2 ≥ 92%', c:20, k:['h.9'], run(S){ S.st.o2=true; if(S.sc.tbi) cr('h.9'); simSay('Oxygen on. Titrating to SpO2 of 92% or higher.','act'); }},
+ {id:'sbp', g:'H — Hypothermia & head', l:'Target SBP > 100 mmHg (or normal radial pulse)', c:20, k:['h.10'], run(S){ if(!S.sc.tbi){ simSay('No TBI: this target is for TBI casualties.','act'); return; } if(!S.st.bp){ simSay('You need a blood pressure first.','warn'); return false; } cr('h.10'); const v=vitals(S); simSay(`SBP ${v.sys}: ${v.sys>100?'above 100, target met.':'below 100, needs resuscitation.'}`,'act'); }},
+ {id:'prio', g:'H — Hypothermia & head', l:'Prioritize hemorrhagic shock resuscitation', c:5, k:['h.11'], run(S){ if(S.sc.tbi&&S.sc.shock0>0) cr('h.11'); simSay('Hemorrhagic shock resuscitation comes first.','act'); }},
+ {id:'elevate', g:'H — Hypothermia & head', l:'Elevate head & torso > 30°', c:20, k:['h.14'], run(S){ if(vitals(S).sh>=1){ if(appl('h.14',S)) fail('h.14','Do not elevate the head when the casualty is in shock.'); else trap('Do not elevate the head when the casualty is in shock.'); return; } if(S.sc.tbi) cr('h.14'); simSay('Head and torso elevated above 30 degrees.','act'); }},
+ {id:'headGauze', g:'H — Hypothermia & head', l:'Treat bleeding scalp/head wound…', c:60, k:['h.19'], form:S=>revealedW(S,w=>w.scalp).length?[{n:'how',l:'How?',opts:[['gentle','Hemostatic gauze with gentle pressure'],['pack','Pack the wound cavity'],['staple','Close with staples/sutures']]}]:null, run(S,a){ const w=revealedW(S,w=>w.scalp)[0]; S.st.w[w.id].gauze=true; if(a.how==='gentle'){ cr('h.19'); simSay('Hemostatic gauze, gentle pressure. Oozing controlled.','act'); } else fail('h.19','Head wounds: hemostatic gauze with GENTLE pressure. Do not pack the cavity, do not staple or suture.'); }},
+ {id:'neuro', g:'H — Hypothermia & head', also:'Reassess', l:'Neuro reassessment (AVPU, pupils)', c:20, k:[], run(S){ S.st.neuro.push(S.t); S.st.neuroNag=false; const v=vitals(S); simSay(`Neuro check: ${v.avpu}${S.sc.herniation?(S.st.herniating?', right pupil fixed & dilated':', pupils now reacting'):', pupils equal and reactive'}.`,'act'); }},
+ // Eye & reassessment
+ {id:'eye', g:'Eye trauma', l:'Assess for penetrating eye trauma', c:15, k:['h2.4'], run(S){ cr('h2.4'); const f=reveal(w=>w.find==='eye'); if(!f.length && !S.sc.eye) simSay('Eyes uninjured.','act'); }},
+ {id:'acuity', g:'Eye trauma', l:'Rapid visual acuity test (document)', c:20, k:['h2.5'], run(S){ if(!S.sc.eye||!S.cred.has('h2.4')){ simSay(S.sc.eye?'Assess the eyes first.':'No eye injury.','act'); return; } cr('h2.5'); simSay('Right eye: light perception only. Left eye: can count fingers. Documented.','act'); }},
+ {id:'shield', g:'Eye trauma', l:'Cover injured eye…', c:20, k:['h2.6'], form:S=>S.sc.eye?[{n:'how',l:'With',opts:[['rigid','Rigid eye shield'],['patch','Pressure patch']]}]:null, run(S,a){ if(a.how==='rigid'){ cr('h2.6'); S.st.shield=true; simSay('Rigid eye shield over the right eye.','act'); } else fail('h2.6','Rigid eye shield, NOT a pressure patch.'); }},
+ // P
+ {id:'allergy', g:'P — Pain & meds', l:'Check for drug allergies', c:10, k:['p.0','ab.0'], run(S){ S.st.allergies=true; if(!S.st.medsGiven){ cr('p.0','ab.0'); } simSay(conscious(S.sc)?'He says no known drug allergies.':'No allergy tag. Buddy says no known allergies.','act'); }},
+ {id:'avpu', g:'P — Pain & meds', l:'Document mental status (AVPU)', c:10, k:['p.1'], run(S){ S.st.avpuDoc=true; if(!S.st.ketamine) cr('p.1'); simSay('AVPU documented: '+vitals(S).avpu+'.','act'); }},
+ {id:'disarm', g:'P — Pain & meds', l:'Disarm casualty / consider disconnecting comms', c:15, k:['p.2'], run(S){ cr('p.2'); simSay('Weapon and grenades secured; radio considered.','act'); }},
+ {id:'monP', g:'P — Pain & meds', l:'Monitor ABC, mentation, pain after analgesia', c:15, k:['p.4'], run(S){ if(!S.st.ketamine){ simSay('No potent analgesic given yet.','act'); return; } cr('p.4'); simSay('Airway, breathing, circulation, mentation and pain response monitored.','act'); }},
+ // W
+ {id:'reWounds', g:'W — Wounds & burns', l:'Reassess known wounds, look for additional wounds', c:45, k:['w.1'], run(S){ cr('w.1'); const f=reveal(()=>true); if(!f.length) simSay('No additional wounds.','act'); }},
+ {id:'dress', g:'W — Wounds & burns', l:'Dress evisceration / stump / impaled object…', c:60, k:['w.2'], form:S=>{ const ws=revealedW(S,w=>(w.evisceration||w.impaled||w.amp)&&!S.st.w[w.id].dressed); if(!ws.length) return null; return [{n:'w',l:'Which wound?',opts:ws.map(w=>[w.id,w.name])},{n:'how',l:'How?',opts:[['ok','Dress it, leaving organs/objects/TQ in place (do not push in, do not remove)'],['bad','Push organs back in / remove the object / take the TQ off, then dress']]}]; }, run(S,a){ const w=S.sc.wounds.find(x=>x.id===a.w); if(a.how!=='ok'){ fail('w.2','Never push organs back in, remove an impaled object, or remove the tourniquet to dress a stump.'); return; } S.st.w[w.id].dressed=true; simSay('Dressed: '+w.name.split(',')[0]+'.','act'); if(S.sc.wounds.filter(w=>w.evisceration||w.impaled||w.amp).every(w=>S.st.w[w.id].dressed)) cr('w.2'); }},
+ {id:'faceBurn', g:'W — Wounds & burns', l:'Monitor facial burns for inhalation injury', c:10, k:['w.3'], run(S){ if(!S.sc.facialBurns){ simSay('No facial burns.','act'); return; } cr('w.3'); simSay('Singed nasal hair, hoarse voice: watching closely, early airway intervention considered.','act'); }},
+ {id:'tbsa', g:'W — Wounds & burns', l:'Estimate burn TBSA (Rule of Nines)…', c:20, k:['w.4'], form:S=>(S.sc.burns?[{n:'pct',l:'Total body surface area burned (%)',type:'number'}]:null), run(S,a){ const v=parseFloat(a.pct); if(Math.abs(v-S.sc.burns)<=2.5){ cr('w.4'); simFb(`TBSA ${S.sc.burns}%: both arms 9 + 9, face (front of head) 4.5.`,true); } else fail('w.4',`TBSA estimate off. Both arms (9% each) + front of head (4.5%) = ${S.sc.burns}%.`); S.st.tbsa=v; }},
+ {id:'coverBurn', g:'W — Wounds & burns', l:'Cover burns…', c:60, k:['w.5'], form:S=>S.sc.burns?[{n:'how',l:'With',opts:[['dry','Dry sterile dressings, then prevent hypothermia'],['wet','Wet saline dressings'],['oint','Burn ointment, leave open']]}]:null, run(S,a){ if(a.how==='dry'){ cr('w.5'); simSay('Burns covered with dry sterile dressings.','act'); } else fail('w.5','Cover burns with DRY sterile dressings and prevent hypothermia.'); }},
+ {id:'burnFluid', g:'W — Wounds & burns', l:'Start burn fluid resuscitation', c:30, k:['w.6'], run(S){ if(!S.st.iv){ simSay('No IV/IO access.','warn'); return false; } if((S.sc.burns||0)>20){ cr('w.6','h.5'); simSay('Burn fluid resuscitation started (warmed).','act'); } else trap('Burn fluid resuscitation is for burns greater than 20% TBSA.'); }},
+ {id:'traumaBurn', g:'W — Wounds & burns', l:'Treat as trauma casualty with burns', c:5, k:['w.7'], run(S){ if(!S.sc.burns){ simSay('No burns.','act'); return; } cr('w.7'); simSay('Trauma first, burns second. No antibiotics for the burns themselves.','act'); }},
+ // S
+ {id:'splint', g:'S — Splint', l:'Splint fracture…', c:120, k:['s.0'], form:S=>revealedW(S,w=>w.fracture).length?[{n:'how',l:'How?',opts:[['ok','Splint without disturbing the impaled object'],['bad','Remove the impaled object, then splint']]}]:null, run(S,a){ S.st.splinted=true; if(a.how==='ok'){ cr('s.0'); simSay('Fracture splinted, impaled object left in place and padded.','act'); } else fail('s.0','Splint WITHOUT disrupting impaled objects.'); }},
+ {id:'pms', g:'S — Splint', l:'Recheck distal pulse, motor, sensation', c:15, k:['s.1'], run(S){ if(!S.st.splinted){ simSay('Nothing splinted yet.','act'); return; } cr('s.1'); simSay('Distal pulse, motor and sensation intact after splinting.','act'); }},
+ {id:'biNDC', g:'CPR', l:'Bilateral needle decompression (no pulse, no breathing)', c:60, k:['cpr.0'], run(S){ if(!S.sc.arrest){ trap('He has a pulse and is breathing. Bilateral NDC is for torso trauma in traumatic arrest.'); return; } cr('cpr.0'); simSay('Bilateral NDC performed. No return of pulse or breathing.','act'); }},
+ // Reassess
+ {id:'reAll', g:'Reassess', l:'Reassess all prior interventions (M-A-R-C-H)', c:45, k:['h2.1','h2.8','w.0'], run(S){ cr('h2.1','h2.8','w.0'); const v=vitals(S); const bad=S.sc.wounds.filter(w=>S.st.w[w.id].revealed&&!woundControlled(S,w));
+    simSay(`Reassessment. M: ${bad.length?'STILL BLEEDING: '+bad.map(w=>w.name.split(',')[0]).join('; '):'bleeding controlled'}. A: ${S.sc.airwayObstruct&&!S.cred.has('a.3')&&!S.cred.has('a.2')?'noisy':'patent'}. R: RR ${v.rr}${S.st.pulseOx?', SpO2 '+v.spo2+'%':''}. C: radial ${v.radial}. H: ${S.cred.has('h.3')?'warming on':'no warming yet'}.`, bad.length?'bad':'act'); }},
+ {id:'wait', g:'Reassess', l:'Keep monitoring for 5 minutes (neuro check at the end)', c:300, k:[], run(S){ S.st.neuro.push(S.t+300); S.st.neuroNag=false; simSay('You keep monitoring and reassessing for 5 minutes.','act'); }},
+ // Comms / doc / evac
+ {id:'talk', g:'Comms, DD 1380 & evac', l:'Communicate with the casualty', c:10, k:['com.0'], run(S){ if(!conscious(S.sc)){ simSay('He cannot respond. You talk to him anyway.','act'); return; } cr('com.0'); simSay('You tell him what you are doing and that the bird is coming.','act'); }},
+ {id:'lead', g:'Comms, DD 1380 & evac', l:'Report to tactical leadership…', c:30, k:['com.1'], form:S=>[{n:'what',l:'You report',opts:[['345','Lines 3, 4 and 5 of the MEDEVAC request'],['mist','The MIST report'],['12','Lines 1 and 2 only']]}], run(S,a){ if(a.what==='345'){ cr('com.1'); simSay('Lines 3, 4, 5 reported to leadership: patients by precedence, special equipment, patients by type.','act'); } else fail('com.1','Tactical leadership gets lines 3, 4 and 5 of the MEDEVAC request.'); }},
+ {id:'mist', g:'Comms, DD 1380 & evac', l:'Relay report to MEDEVAC personnel…', c:30, k:['com.2'], form:S=>[{n:'what',l:'You relay',opts:[['mist','MIST report (Mechanism, Injuries, Signs, Treatment)'],['345','Lines 3, 4, 5 only'],['none','Nothing, the DD 1380 says it all']]}], run(S,a){ if(a.what==='mist'){ cr('com.2'); simSay('MIST report relayed to the MEDEVAC crew.','act'); } else fail('com.2','MEDEVAC personnel get the MIST report (critical).'); }},
+ {id:'card', g:'Comms, DD 1380 & evac', l:'Document on DD Form 1380 & attach to casualty', c:90, k:['doc.0','c.10'], run(S){ cr('doc.0'); if(S.st.tqs.length){ if(S.st.tqs.every(q=>q.marked)) cr('c.10'); else simFb('DD 1380 done, but not every tourniquet was marked with its time, so TQ times can\'t be documented correctly.',false); } simSay('All findings and treatments documented on DD 1380, attached to the casualty.','act'); }},
+ {id:'litter', g:'Comms, DD 1380 & evac', l:'Place & secure casualty on litter', c:60, k:['evac.0'], run(S){ cr('evac.0'); simSay('On the litter, strapped in.','act'); }},
+ {id:'secure', g:'Comms, DD 1380 & evac', l:'Secure loose bandages, gear, hypothermia wrap, straps', c:30, k:['evac.1'], run(S){ cr('evac.1'); simSay('Everything loose is secured for rotor wash.','act'); }},
+ {id:'stage', g:'Comms, DD 1380 & evac', l:'Stage casualties, identify litter team(s)', c:30, k:['evac.2'], run(S){ cr('evac.2'); simSay('Casualties staged at the HLZ, litter teams assigned.','act'); }},
+ {id:'evacSec', g:'Comms, DD 1380 & evac', l:'Maintain security at the evacuation point', c:10, k:['evac.3'], run(S){ cr('evac.3'); simSay('Security maintained at the evacuation point.','act'); }}
+];
+const ACT = Object.fromEntries(ACTS.map(a=>[a.id,a]));
+const KEY2ACT = {}; ACTS.forEach(a=>a.k.forEach(k=>{ if(!KEY2ACT[k]) KEY2ACT[k]=a; }));
+KEY2ACT['m.2']=ACT.tq; KEY2ACT['m.3']=ACT.tq; KEY2ACT['c.7']=ACT.tq; KEY2ACT['c.19']=ACT.tq; KEY2ACT['h.5']=ACT.blood;
+const STAGE_OF = a=>{ const k=a.k[0]; if(!k) return null; return SEC_STAGE[k.split('.')[0]]; };
+const SEC_STAGE = {cuf:'CUF',tfc:'TFC',m:'M',a:'A',r:'R',c:'C',h:'H',h2:'H',p:'P',ab:'P',w:'W',s:'S',cpr:'END',com:'END',doc:'END',evac:'END'};
+const STAGE_ORDER = ['M','A','R','C','H','P','W','S'];
+
+function tqStatus(S){
+  S.st.tqs.filter(q=>q.active).forEach(q=>{
+    const w=S.sc.wounds.find(w=>w.limb===q.limb&&w.tq); const ok=w&&woundControlled(S,w);
+    simSay(`${LIMBS.find(l=>l[0]===q.limb)[1]} tourniquet (${q.type==='cuf'?'over uniform':'on skin'}${q.marked?', time marked':', NOT marked'}): ${ok?'bleeding controlled'+(w.amp?'.':', no distal pulse.'):'STILL BLEEDING, distal pulse present.'}`, ok?'act':'bad');
+  });
+}
+function tqRun(S,a){
+  const sc=S.sc, st=S.st;
+  const w=sc.wounds.find(w=>w.limb===a.limb&&w.tq&&st.w[w.id].revealed);
+  const lname=LIMBS.find(l=>l[0]===a.limb)[1].toLowerCase();
+  const onLimb=st.tqs.filter(q=>q.limb===a.limb&&q.active);
+  if(!w){ trap(`No life-threatening bleeding on the ${lname} that a limb tourniquet would control. Tourniquet wasted.`); simSay(`Tourniquet applied to the ${lname}.`,'act'); return; }
+  const eff = a.place==='hasty'||a.place==='skin'||a.place==='side';
+  if(a.place==='side' && !onLimb.length){ simSay('There is no first tourniquet to go side-by-side with. You place it as a single tourniquet.','warn'); }
+  const wasCtl = woundControlled(S,w);
+  st.tqs.push({limb:a.limb, type: a.place==='hasty'?'cuf':a.place==='side'?'side':'skin', t:S.t, active:true, eff, marked:false});
+  simSay(`Tourniquet on the ${lname}: ${({hasty:'over the uniform, high and tight',skin:'directly on skin 2–3 inches above the wound',side:'side-by-side above the first',over:'directly over the wound',below:'below the wound'})[a.place]}.`,'act');
+  if(!eff){ const k = st.phase==='CUF'?'cuf.4':'m.2'; if(appl(k,S)) fail(k,'Tourniquets go ABOVE the wound: high and tight in CUF, or on skin 2–3 inches above in TFC.'); else trap('Tourniquets go ABOVE the wound.'); }
+  if(st.phase==='CUF'){
+    if(a.place==='hasty') cr('cuf.4'); else if(eff) fail('cuf.4','Under fire: over the uniform, clearly proximal or high and tight. No time to expose the wound.');
+  } else {
+    if(a.place==='hasty'){ if(appl('m.2',S)) fail('m.2','In Tactical Field Care a deliberate tourniquet goes directly on skin, 2–3 inches above the bleeding site.'); else simFb('In TFC, deliberate tourniquets go on skin 2–3 inches above the wound.',false); }
+    if(a.place==='skin' && !onLimb.length) cr('m.2');
+    if(a.place==='skin' && onLimb.some(q=>q.type==='cuf')) simSay('Now the over-the-uniform tourniquet can be loosened.','info');
+    if((a.place==='side'||a.place==='skin') && onLimb.length && sc.tqFails && !wasCtl && woundControlled(S,w)){ cr('m.3','c.7','c.19'); if(appl('m.2',S)&&!S.failed['m.2']) cr('m.2'); }
+  }
+  const ok = woundControlled(S,w);
+  simSay(ok? (w.amp?'Bleeding stops.':'Bleeding stops; no distal pulse.') : 'Bleeding has slowed but is NOT stopped. Distal pulse still present.', ok?'act':'warn');
+}
+function ndcRun(S,a){
+  const sc=S.sc, st=S.st;
+  simSay(`NDC, ${a.side==='L'?'left':'right'} chest: ${({aal5:'5th ICS AAL',mcl2:'2nd ICS MCL',aal2:'2nd ICS AAL',mcl5:'5th ICS MCL',stern:'4th ICS by sternum'})[a.site]}.`,'act');
+  if(sc.arrest){ simSay('No response.','act'); st.ndcArrest=(st.ndcArrest||new Set()).add(a.side); if(st.ndcArrest.size===2) cr('cpr.0'); return; }
+  if(!st.tensionActive){ trap('No signs of tension pneumothorax right now. NDC not indicated.'); return; }
+  const firstKey = st.ndc.length? 'r.9':'r.6';
+  if(a.side!==sc.side){ fail(firstKey,'Wrong side. Decompress the side of the injury / decreased breath sounds.'); return; }
+  if(a.needle!=='ok'){ fail(firstKey,'Use a 10-gauge or 14-gauge, 3.25-inch needle/catheter.'); return; }
+  if(!['aal5','mcl2'].includes(a.site)){ fail(firstKey,'Approved sites: 5th ICS in the AAL, or 2nd ICS in the MCL.'); return; }
+  if(a.hold!=='ok') fail('r.7','Hold the catheter in place 5–10 seconds, remove the needle, and leave the catheter in place.'); else if(!st.ndc.length) cr('r.7');
+  if(!st.ndc.length){ cr('r.6'); st.ndc.push(a.site);
+    if(sc.ndcFailsFirst){ st.ndcFailed=true; simSay('No rush of air. No improvement.','warn'); return; } }
+  else { if(a.site===st.ndc[0]){ st.ndc.push(a.site); fail('r.9','Repeat NDC at the ALTERNATE approved site.'); return; } st.ndc.push(a.site); if(st.ndcFailed) cr('r.9'); }
+  st.tensionActive=false; st.tensionResolved=true; simSay('Rush of air! Breathing eases, SpO2 climbing, radial pulse stronger.','good');
+}
+
+/* ---------- performing an action ---------- */
+function simDo(id, args){
+  const S=SIM; if(!S||S.ended) return; const a=ACT[id]; S.fb=null;
+  // phase gate
+  if(S.st.phase==='CUF' && a.g!=='Care Under Fire' && a.also!=='Care Under Fire'){ simSay(`You're still under effective fire. Only Care Under Fire actions now (${a.l.replace('…','')} has to wait).`,'warn'); S.st.seqNotes.push('Tried "'+a.l.replace('…','')+'" while still under fire.'); return simRender(); }
+  if(S.st.phase==='TFC' && a.g==='Care Under Fire' && id!=='tq'){ simSay('You are already in Tactical Field Care.','act'); return simRender(); }
+  // form?
+  if(a.custom && !args){ return a.custom(); }
+  if(a.form && !args){ const f=a.form(S); if(f===null){ simSay(`Nothing to do for "${a.l.replace('…','')}" (no matching wound found yet).`,'act'); return simRender(); } return simForm(a.l.replace('…',''), f, out=>simDo(id,out)); }
+  // sequence check (M→S)
+  const stg = (id==='tq'&&S.st.phase==='TFC')?'M':(['meds','allergy','avpu','disarm','neuro','wait','bp','iv'].includes(id)?null:STAGE_OF(a));
+  if(stg && STAGE_ORDER.includes(stg)){
+    S.st.stagesSeen.add(stg);
+    const idx=STAGE_ORDER.indexOf(stg);
+    const pend = ITEMS.filter(it=>{ const s=SEC_STAGE[it.sec.id]; return it.c && STAGE_ORDER.indexOf(s)>-1 && STAGE_ORDER.indexOf(s)<idx && appl(it.key,S) && !S.cred.has(it.key) && !S.failed[it.key] && !END_GRADED.has(it.key) && hintReady(it.key,S); });
+    if(pend.length){ const note=`Started ${stg} before finishing ${SEC_STAGE[pend[0].sec.id]} (${plain(pend[0].text).slice(0,60)}…)`; if(!S.st.seqNotes.includes(note)){ S.st.seqNotes.push(note); simFb('Out of MARCH order: '+note,false); } }
+    const bleeding = S.sc.wounds.filter(w=>S.st.w[w.id].revealed && RATE[w.bleed] && !woundControlled(S,w));
+    if(stg!=='M' && bleeding.length && !S.st.bleedNote){ S.st.bleedNote=true; S.st.seqNotes.push('Moved past M with massive/moderate bleeding still uncontrolled.'); simFb('You moved on while '+bleeding[0].name.split(',')[0]+' is still bleeding!',false); }
+  }
+  const before=S.t;
+  const r = a.run(S, args||{});
+  if(r===false) return simRender();
+  S.st.actions++;
+  advance(a.c);
+  if(S.dead){ simEnd(); return; }
+  simRender();
+}
+
+/* ---------- hints ---------- */
+function hintReady(key,S){
+  const st=S.st;
+  if(key.startsWith('cuf.')) return st.phase==='CUF';
+  if(st.phase==='CUF') return false;
+  switch(key){
+    case 'r.2': case 'r.6': case 'r.7': return st.tensionActive && (!S.sc.tensionAfterSeal || st.burped);
+    case 'r.5': return st.tensionActive && !st.burped;
+    case 'r.8': return st.ndc.length>0;
+    case 'r.14': return st.ndc.length>0 && (st.tensionResolved || st.ndc.length>1);
+    case 'r.9': return st.ndcFailed && !st.tensionResolved;
+    case 'r.10': return st.ndc.length>0;
+    case 'c.15': return st.units>0; case 'c.16': return st.units>0 && st.reassessUnits<st.units;
+    case 'p.4': return st.ketamine; case 'a.7': return !!st.cric;
+    case 'h.17': return st.hts.length===1 && S.t-st.hts[0]>=20*60;
+    case 'h.16': return S.cred.has('h.15');
+    case 's.1': return st.splinted;
+    case 'c.13': case 'c.14': return st.iv; case 'ab.1': return st.allergies && (canPO(S.sc)||st.iv); case 'p.3': return st.allergies && (!ketaPath(S.sc) || st.avpuDoc);
+    case 'h.12': return st.iv; case 'w.6': return st.iv; case 'h.10': return st.bp;
+  }
+  return !END_GRADED.has(key);
+}
+function simHint(S){
+  if(S.st.phase==='CUF'){
+    for(const it of ITEMS){ if(it.sec.id!=='cuf') continue; if(appl(it.key,S)&&!S.cred.has(it.key)&&!S.failed[it.key]) return {it, act:KEY2ACT[it.key]}; }
+    return {act:ACT.beginTFC, txt:'Care Under Fire is done. Move to Tactical Field Care.'};
+  }
+  // neuro checks every 5–10 min (once massive bleeding is controlled)
+  if(appl('h2.0',S) && !S.sc.wounds.some(w=>S.st.w[w.id].revealed&&w.bleed==='massive'&&!woundControlled(S,w))){
+    const last = S.st.neuro.length? S.st.neuro[S.st.neuro.length-1] : S.st.tfcStart;
+    if(S.t-last >= 7*60) return {it:IT['h2.0'], act:ACT.neuro, txt:`Neuro check due: last one ${tfmt(S.t-last)} ago. The sheet says every 5 to 10 minutes.`};
+  }
+  const MEDKEYS=['c.13','c.15','h.16','h.17','h.12','ab.1','p.3','h2.7'];
+  for(const it of ITEMS){
+    if(it.sec.id==='cuf') continue;
+    if(!appl(it.key,S) || S.cred.has(it.key) || S.failed[it.key] || END_GRADED.has(it.key)) continue;
+    if(it.key==='h.10' && !S.st.bp) return {it, act:ACT.bp, txt:'Get a blood pressure first (needed for the SBP target).'};
+    if(['c.13','c.14','c.15','h.12','w.6','h.16','h.17'].includes(it.key) && !S.st.iv) return {it, act:ACT.iv, txt:'Needs IV/IO access first.'};
+    if((it.key==='c.4'||it.key==='c.18')){ const cuf=S.st.tqs.find(q=>q.type==='cuf'&&q.active); if(!cuf) continue; if(!S.st.tqs.some(q=>q.limb===cuf.limb&&q.active&&q.type!=='cuf')) return {it, act:ACT.tq, txt:'First put a second tourniquet directly on skin, 2–3 inches above the wound, on the same limb. Then loosen the first.'}; return {it, act:ACT.loosen}; }
+    if(it.key==='ab.1' && !canPO(S.sc) && !S.st.iv) return {it, act:ACT.iv, txt:'IV antibiotic needs IV/IO access first.'};
+    if(MEDKEYS.includes(it.key) && hintReady(it.key,S) && !S.st.allergies) return {it, act:ACT.allergy, txt:'This line needs a medication. Check for drug allergies before ANY medication (critical).'};
+    if(it.key==='p.3' && ketaPath(S.sc) && !S.st.avpuDoc) return {it, act:ACT.avpu, txt:'Document AVPU before ketamine.'};
+    if(it.key==='h.16' && !S.cred.has('h.15')) continue;
+    if(it.key==='h.5' && !(S.sc.shock0>0)) continue; // credited by warmed plasma / burn fluids
+    if(it.key==='m.5') return {it, act: S.st.jPacked? ACT.jtq : ACT.pack, txt: S.st.jPacked? 'Wound packed. Now the junctional tourniquet, without delay.' : 'Pack the junctional wound with hemostatic dressing (3 min pressure) first, then apply the junctional tourniquet.'};
+    if(!hintReady(it.key,S)) continue;
+    const act=KEY2ACT[it.key]; if(!act) continue;
+    return {it, act};
+  }
+  if(S.st.hts.length===1 && S.sc.htsNoResponse && !S.cred.has('h.17')) return {act:ACT.wait, txt:`Keep working and keep doing neuro checks. The repeat hypertonic saline is due 20 minutes after the first dose (${tfmt(Math.max(0,S.st.hts[0]+1200-S.t))} to go).`};
+  if(S.sc.tensionAfterSeal && !S.st.tensionActive && !S.st.tensionResolved && S.st.sealsAll) return {act:ACT.monR, txt:'Watch him closely after sealing the chest. Monitor his breathing.'};
+  return {act:null, txt:'Everything that applies is done. Hand off to MEDEVAC to see your grade.'};
+}
+
+/* ---------- end-graded lines + grade sheet ---------- */
+function simFinalize(S){
+  const sc=S.sc, st=S.st;
+  if(appl('a.9',S) && !S.failed['a.9']) S.cred.add('a.9');
+  if(appl('p.5',S) && st.ketamine && !st.benzo && !S.failed['p.5']) S.cred.add('p.5');
+  if(appl('h.8',S) && S.cred.has('h.9') && S.cred.has('h.10')) S.cred.add('h.8');
+  if(appl('h2.0',S)){
+    const n=st.neuro; let ok = n.length>=2;
+    if(ok){ const pts=[st.tfcStart].concat(n,[S.t]); for(let i=1;i<pts.length;i++) if(pts[i]-pts[i-1]>11*60) ok=false; }
+    if(ok) S.cred.add('h2.0'); else if(!S.failed['h2.0']) S.failed['h2.0']=`Neuro checks: ${n.length} done. The sheet wants one every 5–10 minutes (gaps over 10 min found).`;
+  }
+  if(appl('c.16',S) && st.units>0 && st.reassessUnits<st.units && !S.failed['c.16']) S.failed['c.16']='The last blood unit was not followed by a reassessment.';
+  if(st.tqs.some(q=>q.active&&q.type==='cuf') && appl('c.4',S) && !S.cred.has('c.4') && !S.failed['c.4']) S.failed['c.4']='The over-the-uniform tourniquet was never replaced by one on skin 2–3 inches above the wound.';
+}
+function simEnd(){
+  const S=SIM; if(S.ended) return; S.ended=true; simStopClock(); closeModal();
+  simFinalize(S);
+  const rows = ITEMS.map(it=>{ const ap=appl(it.key,S); const st = !ap?'na': S.failed[it.key]?'x': S.cred.has(it.key)?'y':'n'; return {it, st, why:S.failed[it.key]}; });
+  const app = rows.filter(r=>r.st!=='na'), done=app.filter(r=>r.st==='y').length;
+  const critMiss = rows.filter(r=>r.it.c && (r.st==='n'||r.st==='x'));
+  const overtime = S.mode==='test' && S.real>30*60;
+  const go = !critMiss.length && !S.dead && !overtime;
+  const rec={t:Date.now(), id:S.sc.id, title:S.sc.title, mode:S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test', go, done, total:app.length, critMiss:critMiss.length, real:S.real, scen:S.t};
+  DB.sims=(DB.sims||[]); DB.sims.push(rec); critMiss.forEach(r=>miss('sim:'+r.it.key)); save();
+  record('sim:'+S.sc.id+':'+S.mode, done/app.length, 'Sim: '+S.sc.title+' ('+rec.mode+')');
+  const mark = st=>st==='y'?'<span class="tri y">✓</span>':st==='na'?'<span class="tri na">N/A</span>':st==='x'?'<span class="tri" style="background:#3d2221;border-color:var(--bad);color:var(--bad)">✗</span>':'<span class="tri" style="border-color:var(--bad);color:var(--bad)">—</span>';
+  $('#main').classList.add('wide');
+  setMain(`<h1>Grade sheet: ${esc(S.sc.title)}</h1>
+   <div class="qbox result" style="max-width:none">
+    <div class="big ${go?'go':'nogo'}">${go?'GO':'NO-GO'}</div>
+    <div class="muted">${rec.mode} · ${done} of ${app.length} applicable lines · ${critMiss.length} critical missed · real time ${fmt(S.real)}${overtime?' (<b class="nogo">over 30:00</b>)':''} · scenario time ${tfmt(S.t)}</div>
+    ${S.dead?`<p class="nogo"><b>The casualty died: ${esc(S.dead)}.</b></p>`:''}
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" onclick="simStart('${S.sc.id}','${S.mode}')">Run it again</button><button class="btn" onclick="go('sim')">Other scenarios</button><button class="btn" onclick="window.print()">Print</button></div>
+   </div>
+   ${critMiss.length?`<h2 class="crit">Critical items missed (${critMiss.length})</h2>${critMiss.map(r=>`<div class="item" style="border:1px solid var(--line);border-radius:6px;margin-bottom:5px"><span class="slot"><span class="cbadge">C</span></span><div class="txt">${md(r.it.text)}${r.why?`<div style="color:#ff8a80;font-size:13px;margin-top:3px">${esc(r.why)}</div>`:''}<div class="muted" style="font-size:12px">${esc(r.it.sec.title)}</div></div></div>`).join('')}`:''}
+   ${S.st.seqNotes.length||S.st.traps.length?`<h2>Sequence & judgment notes</h2><div class="card">${S.st.seqNotes.concat(S.st.traps).map(n=>`<div style="padding:4px 0">• ${esc(n)}</div>`).join('')}</div>`:''}
+   <h2>Full checklist</h2><p class="muted">✓ done · ✗ done wrong · — not done · N/A doesn't apply to this scenario</p>
+   <div class="gs">${CHECKLIST.map(s=>{ const rs=rows.filter(r=>r.it.sec===s); return `<div class="sec"><div class="hd">${s.letter?`<span class="letter ${s.letter.toLowerCase()}">${s.letter}</span>`:''}${s.title}<span class="pg">page ${s.page}</span></div>${rs.map(r=>`<div class="item ${r.it.banner?'banner':''}" style="${r.st==='na'?'opacity:.45':''}">${mark(r.st)}<span class="slot">${r.it.c?'<span class="cbadge">C</span>':''}</span><div class="txt">${md(r.it.text)}${r.why?`<div style="color:#ff8a80;font-size:13px;margin-top:3px">${esc(r.why)}</div>`:''}</div></div>`).join('')}</div>`; }).join('')}</div>`);
+}
+
+/* ---------- UI ---------- */
+function simMenu(){
+  SIM=null;
+  const best=id=>{ const r=(DB.sims||[]).filter(x=>x.id===id); if(!r.length) return 'Not tried yet'; const g=r.filter(x=>x.go&&x.mode==='Test').length; return `${r.length} run${r.length>1?'s':''} · ${g} GO in Test mode`; };
+  setMain(`<h1>Scenario Simulator</h1>
+   <p class="sub">Work a casualty from Care Under Fire to evacuation. Every action is graded against your checklist, and lines that don't apply to a scenario are marked N/A.</p>
+   <div class="panel"><h4>Mode</h4><div class="row">
+     <label class="r" style="flex:1"><input type="radio" name="mode" value="walk" checked> <b>Walkthrough</b>: highlights the next checklist line and the action that does it. No clock, casualty can't die.</label>
+     <label class="r" style="flex:1"><input type="radio" name="mode" value="practice"> <b>Practice</b>: immediate feedback on mistakes, Hint button, casualty can die, clock counts up.</label>
+     <label class="r" style="flex:1"><input type="radio" name="mode" value="test"> <b>Test</b>: like the real lane. 30:00 countdown, no feedback until the grade sheet.</label></div></div>
+   <div class="row" style="margin:6px 0 14px"><button class="btn pri" onclick="simStart(pick(SCEN).id)">▶ Random scenario</button></div>
+   <div class="grid">${SCEN.map(s=>`<div class="card click" onclick="simStart('${s.id}')"><div class="t">${esc(s.title)}</div><div class="d">${esc(s.covers)}</div><div class="s">${best(s.id)}</div></div>`).join('')}</div>
+   <div class="note" style="margin-top:18px">Tips: actions are grouped by MARCH PAWS on the right. Actions ending in "…" ask you for details (which limb, which drug and dose, which site). Each action takes scenario time, so the casualty keeps bleeding while you work. Neuro checks are due every 5–10 minutes.</div>`);
+  document.querySelectorAll('.panel label.r').forEach(l=>l.style.margin='0');
+}
+function simStart(id, mode){
+  mode = mode || (document.querySelector('input[name=mode]:checked')||{}).value || 'walk';
+  const sc = JSON.parse(JSON.stringify(SCEN.find(s=>s.id===id)));
+  simNew(sc, mode);
+  $('#nav').innerHTML = VIEWS.map(([k,n])=>`<button class="${k==='sim'?'on':''}" onclick="simLeave('${k}')">${n}</button>`).join('');
+  simStopClock(); SIMCLOCK=setInterval(()=>{ if(!SIM||SIM.ended) return; SIM.real++; simClock(); if(SIM.mode==='test' && SIM.real===30*60) simSay('⏰ 30:00 is up.','bad'); },1000);
+  simRender(true);
+}
+function simLeave(k){ if(SIM && !SIM.ended && !confirm('Leave this scenario? It will not be graded.')) return; SIM=null; go(k); }
+function simStopClock(){ if(SIMCLOCK){ clearInterval(SIMCLOCK); SIMCLOCK=null; } }
+function simClock(){ const S=SIM; const c=$('#sclk'); if(!c) return;
+  if(S.mode==='test'){ const left=30*60-S.real; c.textContent=fmt(left); c.className='clk'+(left<=300?' low':''); } else c.textContent=S.mode==='walk'?'':fmt(S.real); }
+function bodySvgSim(S){
+  const sc=S.sc, st=S.st, burned=new Set(sc.burnRegions||[]);
+  const fig=(v,dx)=>`<g transform="translate(${dx},0)">${BODY.filter(b=>b[3]===v).map(b=>b[4].replace('/>',` class="region ${burned.has(b[0])?'burn':''}"></`+b[4].match(/^<(\w+)/)[1]+'>')).join('')}<text x="100" y="378" text-anchor="middle" fill="#9aa3a8" font-size="13">${v==='f'?'FRONT':'BACK'}</text><text x="28" y="250" text-anchor="middle" fill="#9aa3a8" font-size="12" font-weight="700">${v==='f'?'R':'L'}</text><text x="172" y="250" text-anchor="middle" fill="#9aa3a8" font-size="12" font-weight="700">${v==='f'?'L':'R'}</text></g>`;
+  let s=`<svg viewBox="0 0 440 390" width="100%">${fig('f',0)}${fig('b',220)}`;
+  const LX={RA:[38,62],LA:[138,162],RL:[68,98],LL:[102,132]};
+  st.tqs.forEach((q,i)=>{ const [x1,x2]=LX[q.limb]; const w=sc.wounds.find(w=>w.limb===q.limb&&w.tq); const leg=q.limb[1]==='L';
+    let y = q.type==='cuf'? (leg?214:88) : (w? w.pos[2]-20 : (leg?230:110)); if(q.type==='side') y-=9;
+    s+=`<rect x="${x1-3}" y="${y}" width="${x2-x1+6}" height="6" rx="2" fill="${q.active?'#111':'#555'}" stroke="${q.active?'#e0b84a':'#777'}" stroke-width="1.2" ${q.active?'':'stroke-dasharray="3 2"'}><title>Tourniquet${q.marked?' (time marked)':''}</title></rect>`; });
+  if(st.binder) s+=`<rect x="62" y="186" width="76" height="12" rx="4" fill="#2b4a6b" opacity=".9"><title>Pelvic binder</title></rect>`;
+  if(st.shield) s+=`<circle cx="91" cy="33" r="8" fill="none" stroke="#9ecbff" stroke-width="2.5"><title>Rigid eye shield</title></circle>`;
+  if(st.splinted) s+=`<rect x="164" y="120" width="6" height="80" rx="2" fill="#8d9aa3"><title>Splint</title></rect>`;
+  sc.wounds.forEach((w,i)=>{ const ws=st.w[w.id]; if(!ws.revealed||w.burn) return; const [v,x,y]=w.pos; const ctl=woundControlled(S,w);
+    if(ws.sealed) s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="3" fill="#2b6cb0" opacity=".85"/>`;
+    if(ws.packed||ws.dressed||ws.converted||ws.gauze) s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="3" fill="#e8e8e8" opacity=".85"/>`;
+    s+=`<circle cx="${x}" cy="${y}" r="7" fill="${ctl?'#7a2e2a':'#e0524a'}" stroke="#fff" stroke-width="1.2"><title>${esc(w.name)}</title></circle><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${i+1}</text>`;
+    if(w.junctional && ws.jtq) s+=`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#e0b84a" stroke-width="3"/>`; });
+  return s+'</svg>';
+}
+function simRender(first){
+  const S=SIM; if(!S) return; const sc=S.sc, st=S.st;
+  $('#main').classList.add('wide');
+  const v=vitals(S), seen=st.seen.vitals;
+  const vb=(l,val,cls)=>`<div><div class="l">${l}</div><div class="v ${cls||''}">${val}</div></div>`;
+  const hr = seen? vb('Heart rate', sc.arrest?'0':v.hr, v.hr>120||sc.arrest?'bad':v.hr>100?'warn':'ok') : vb('Heart rate','?');
+  const rad= seen? vb('Radial pulse', v.radial, v.radial==='strong'?'ok':v.radial==='weak'?'warn':'bad') : vb('Radial pulse','?');
+  const av = seen? vb('Mental (AVPU)', v.avpu, v.avpu==='A'?'ok':v.avpu==='V'?'warn':'bad') : vb('Mental (AVPU)','?');
+  const sp = st.pulseOx? vb('SpO2', v.spo2===null?'--':v.spo2+'%', v.spo2>=92?'ok':v.spo2>=85?'warn':'bad') : vb('SpO2','?');
+  const rr = st.pulseOx? vb('Resp rate', v.rr, v.rr>28||v.rr<10?'bad':'') : vb('Resp rate','?');
+  const bp = st.bp? vb('BP', sc.arrest?'0/0':v.sys+'/'+v.dia, v.sys<90?'bad':v.sys<100?'warn':'ok') : vb('BP','?');
+  const known = sc.wounds.map((w,i)=>({w,i})).filter(o=>st.w[o.w.id].revealed);
+  const hint = S.mode==='walk' ? simHint(S) : (S.showHint? simHint(S): null);
+  const hintAct = hint&&hint.act? hint.act.id : null;
+  const groups=[]; ACTS.forEach(a=>{ if(st.phase==='TFC' && a.g==='Care Under Fire' && a.id!=='tq') return; if(st.phase==='CUF' && a.g!=='Care Under Fire') return; if(sc.arrest&&['tq'].includes(a.id)&&st.phase==='TFC') {} const g = (st.phase==='TFC'&&a.id==='tq')?'M — Massive hemorrhage':a.g; let G=groups.find(x=>x.g===g); if(!G){G={g,a:[]};groups.push(G);} G.a.push(a); });
+  groups.sort((x,y)=>GORDER.indexOf(x.g)-GORDER.indexOf(y.g));
+  const openG = hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage':hint.act.g) : null;
+  const prevOpen = new Set([...document.querySelectorAll('.acts details[open]')].map(d=>d.dataset.g));
+  const logHtml = S.log.slice().reverse().map(e=>`<p class="${e.cls}"><span class="ts">T+${tfmt(sc.ago*60+e.t)}</span>${esc(e.text)}</p>`).join('');
+  setMainKeepScroll(`
+   <div class="simtop">
+     <span class="phase ${st.phase==='CUF'?'cuf':'tfc'}">${st.phase==='CUF'?'CARE UNDER FIRE':'TACTICAL FIELD CARE'}</span>
+     <b>${esc(sc.title)}</b><span class="pill">${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'}</span>
+     <span class="muted">Since injury: <b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
+     <span class="clk" id="sclk"></span>
+     <span style="margin-left:auto" class="row">${S.mode==='practice'?`<button class="btn small" onclick="SIM.showHint=!SIM.showHint;simRender()">${S.showHint?'Hide hint':'Hint'}</button>`:''}
+     <button class="btn small" onclick="simBriefModal()">Scenario</button>
+     <button class="btn pri small" onclick="if(confirm('Hand off to MEDEVAC and grade this run?')) simEnd()">${sc.arrest?'Discontinue care / grade':'Hand off to MEDEVAC (grade)'}</button></span>
+   </div>
+   <div class="simgrid">
+    <div>
+      <div class="panel"><h4>Casualty</h4>${bodySvgSim(S)}
+        <div class="wl">${known.length?known.map(o=>`<div><b style="color:${woundControlled(S,o.w)?'#bbb':'#ff8a80'}">${o.i+1}.</b> ${esc(o.w.name)}${woundControlled(S,o.w)||o.w.bleed==='none'||o.w.burn?'':' <b style="color:#ff8a80">BLEEDING</b>'}</div>`).join(''):'<div class="muted">No wounds identified yet.</div>'}</div></div>
+      <div class="panel"><h4>Vitals (shown once you assess them)</h4><div class="vit">${hr}${rad}${av}${sp}${rr}${bp}</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">IV/IO: ${st.iv?'yes':'no'} · Blood units: ${st.units} · TQs: ${st.tqs.filter(q=>q.active).length}${st.neuro.length?` · Last neuro: ${tfmt(S.t-st.neuro[st.neuro.length-1])} ago`:''}</div></div>
+    </div>
+    <div>
+      ${hint?`<div class="hintbox">${hint.it?`<div class="muted" style="font-size:12px">NEXT ON THE CHECKLIST ${hint.it.c?'<span class="cbadge" style="width:16px;height:16px;font-size:10px">C</span>':''}</div><div>${md(hint.it.text)}</div>`:''}${hint.txt?`<div style="margin-top:4px">${esc(hint.txt)}</div>`:''}${hint.act?`<div style="margin-top:6px">→ <button class="btn small pri" onclick="simDo('${hint.act.id}')">${esc(hint.act.l)}</button></div>`:''}</div>`:''}
+      ${S.fb&&S.mode!=='test'?`<div class="fbbox ${S.fb.good?'good':''}">${S.fb.good?'✓ ':'⚠ '}${esc(S.fb.msg)}</div>`:''}
+      <div class="log" id="slog">${logHtml}</div>
+    </div>
+    <div class="acts">${groups.map(G=>`<details data-g="${esc(G.g)}" ${(first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':''}><summary>${esc(G.g)}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(a.l)}</button>`).join('')}</details>`).join('')}</div>
+   </div>`);
+  simClock();
+}
+const GORDER=['Care Under Fire','Tactical Field Care setup','M — Massive hemorrhage','A — Airway','R — Respiration','C — Circulation','H — Hypothermia & head','Eye trauma','P — Pain & meds','W — Wounds & burns','S — Splint','CPR','Reassess','Comms, DD 1380 & evac'];
+function simBriefModal(){ modal(`<h3 style="margin-top:0">Scenario</h3><p>${esc(SIM.sc.brief)}</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Close</button></div>`); }
+function setMainKeepScroll(h){ const y=window.scrollY; const ac=document.querySelector('.acts'); const ay=ac?ac.scrollTop:0; $('#main').innerHTML=h; window.scrollTo(0,y); }
+
+countdown(); go('home');
+</script>
+</body>
+</html>
