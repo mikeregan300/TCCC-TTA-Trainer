@@ -133,6 +133,7 @@ main.wide{max-width:1420px}
 .fbbox{border-radius:var(--r);padding:9px 12px;margin-bottom:10px;font-size:14px;background:#33201f;border:1px solid var(--bad)}
 .fbbox.good{background:#1d2f23;border-color:var(--good)}
 .wl{font-size:13px}.wl div{padding:4px 0;border-bottom:1px solid var(--line)}
+.wl.iv{max-height:220px;overflow:auto}.bkey{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--muted);margin:2px 0 6px}.wl .ts{color:var(--muted);font-size:11.5px;margin-right:6px;font-variant-numeric:tabular-nums}
 .fm label.r{display:block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;margin:4px 0;cursor:pointer;background:var(--panel2)}
 .fm label.r:hover{border-color:var(--accent)}
 .fm .fl{font-weight:700;margin:12px 0 4px}
@@ -1190,7 +1191,7 @@ function simNew(sc, mode){
   const st = {phase: sc.fire?'CUF':'TFC', tqs:[], w:{}, lost:0, units:0, plasma:0, reassessUnits:0, iv:false, allergies:false, avpuDoc:false,
     medsGiven:0, ketamine:false, benzo:false, txa:false, abx:false, hts:[], o2:false, bp:false, pulseOx:false, capnoOn:false, armorOpen:false,
     sealed:{}, sealsAll:false, burped:false, tensionActive:false, tensionStart:0, tensionResolved:false, ndc:[], ndcFailed:false,
-    seen:{vitals:false}, neuro:[], tfcStart:0, herniating:!!sc.herniation, swept:new Set(), stagesSeen:new Set(), seqNotes:[], traps:[], actions:0, splinted:false, jPacked:false };
+    seen:{vitals:false}, neuro:[], tfcStart:0, herniating:!!sc.herniation, swept:new Set(), stagesSeen:new Set(), seqNotes:[], traps:[], actions:0, splinted:false, jPacked:false, did:[] };
   sc.wounds.forEach(w=>st.w[w.id]={revealed:w.find==='visible', packed:false, sealed:false, dressed:false, gauze:false, converted:false, jtq:false});
   if(sc.existingTQ) st.tqs.push({limb:sc.existingTQ.limb, type:'cuf', t:-sc.existingTQ.agoMin*60, active:true, eff:true, marked:false});
   SIM = {sc, mode, st, t:0, real:0, cred:new Set(), failed:{}, log:[], events:[], dead:null, ended:false, fb:null};
@@ -1367,7 +1368,7 @@ const ACTS = [
     simSay(`Packed ${w.name.split(',')[0]} with Combat Gauze, held pressure ${a.p} min${w.junctional?'':', applied a pressure bandage'}.`,'act');
     if(w.tq){ simSay('This bleeding is on a limb that will take a tourniquet. Packing alone is not holding it.','warn'); return; }
     if(+a.p!==3){ fail(w.junctional?'m.5':'m.4','Hold pressure for 3 minutes after packing.'); }
-    ws.packed=true; if(w.junctional){ S.st.jPacked=true; simSay('Bleeding slowed. A junctional tourniquet goes on next, without delay.','act'); if(S.st.w[w.id].jtq) cr('m.5'); }
+    ws.packed=true; if(w.junctional){ S.st.jPacked=true; simSay(SIM.mode==='test'?'Bleeding slowed but not stopped.':'Bleeding slowed. A junctional tourniquet goes on next, without delay.','act'); if(S.st.w[w.id].jtq) cr('m.5'); }
     else if(+a.p===3) cr('m.4');
  }},
  {id:'jtq', g:'M — Massive hemorrhage', l:'Apply junctional tourniquet', c:60, k:['m.5'], run(S){ const w=revealedW(S,w=>w.junctional)[0]; if(!w){ simSay('No junctional wound found (yet).','act'); return; } S.st.w[w.id].jtq=true; simSay('Junctional tourniquet applied over the groin wound.','act'); if(S.st.w[w.id].packed) cr('m.5'); else fail('m.5','Pack and dress the junctional wound with hemostatic dressing before (with) the junctional TQ.'); }},
@@ -1515,7 +1516,7 @@ function tqRun(S,a){
   } else {
     if(a.place==='hasty'){ if(appl('m.2',S)) fail('m.2','In Tactical Field Care a deliberate tourniquet goes directly on skin, 2–3 inches above the bleeding site.'); else simFb('In TFC, deliberate tourniquets go on skin 2–3 inches above the wound.',false); }
     if(a.place==='skin' && !onLimb.length) cr('m.2');
-    if(a.place==='skin' && onLimb.some(q=>q.type==='cuf')) simSay('Now the over-the-uniform tourniquet can be loosened.','info');
+    if(a.place==='skin' && onLimb.some(q=>q.type==='cuf')) simSay(SIM.mode==='test'?'Second tourniquet is on.':'Now the over-the-uniform tourniquet can be loosened.','info');
     if((a.place==='side'||a.place==='skin') && onLimb.length && sc.tqFails && !wasCtl && woundControlled(S,w)){ cr('m.3','c.7','c.19'); if(appl('m.2',S)&&!S.failed['m.2']) cr('m.2'); }
   }
   const ok = woundControlled(S,w);
@@ -1541,7 +1542,7 @@ function ndcRun(S,a){
 function simDo(id, args){
   const S=SIM; if(!S||S.ended) return; const a=ACT[id]; S.fb=null;
   // phase gate
-  if(S.st.phase==='CUF' && a.g!=='Care Under Fire' && a.also!=='Care Under Fire'){ simSay(`You're still under effective fire. Only Care Under Fire actions now (${a.l.replace('…','')} has to wait).`,'warn'); S.st.seqNotes.push('Tried "'+a.l.replace('…','')+'" while still under fire.'); return simRender(); }
+  if(S.st.phase==='CUF' && a.g!=='Care Under Fire' && a.also!=='Care Under Fire'){ simSay(S.mode==='test'?`You can't do that while you're under effective fire.`:`You're still under effective fire. Only Care Under Fire actions now (${a.l.replace('…','')} has to wait).`,'warn'); S.st.seqNotes.push('Tried "'+a.l.replace('…','')+'" while still under fire.'); return simRender(); }
   if(S.st.phase==='TFC' && a.g==='Care Under Fire' && id!=='tq'){ simSay('You are already in Tactical Field Care.','act'); return simRender(); }
   // form?
   if(a.custom && !args){ return a.custom(); }
@@ -1559,6 +1560,7 @@ function simDo(id, args){
   const before=S.t;
   const r = a.run(S, args||{});
   if(r===false) return simRender();
+  S.st.did.push({id, a:args||{}, t:before});
   S.st.actions++;
   advance(a.c);
   if(S.dead){ simEnd(); return; }
@@ -1686,23 +1688,86 @@ function simLeave(k){ if(SIM && !SIM.ended && !confirm('Leave this scenario? It 
 function simStopClock(){ if(SIMCLOCK){ clearInterval(SIMCLOCK); SIMCLOCK=null; } }
 function simClock(){ const S=SIM; const c=$('#sclk'); if(!c) return;
   if(S.mode==='test'){ const left=30*60-S.real; c.textContent=fmt(left); c.className='clk'+(left<=300?' low':''); } else c.textContent=S.mode==='walk'?'':fmt(S.real); }
+const LIMBNAME={RA:'right arm',LA:'left arm',RL:'right leg',LL:'left leg'};
+const NDCSITE={aal5:'5th ICS AAL',mcl2:'2nd ICS MCL',aal2:'2nd ICS AAL',mcl5:'5th ICS MCL',stern:'4th ICS by sternum'};
+const INTERV=new Set('tq pack jtq sitUp recov suction npa cric cspine seal burp ndc binder loosen tighten convert mark iv meds blood hypo wet warm o2 elevate headGauze shield dress coverBurn burnFluid splint biNDC litter pox'.split(' '));
+function intervText(S,d){
+  const a=d.a, wn=id=>{ const w=S.sc.wounds.find(w=>w.id===id); return w? w.name.split(',')[0] : ''; };
+  switch(d.id){
+    case 'tq': return `Tourniquet, ${LIMBNAME[a.limb]||''}: ${({hasty:'high & tight over uniform',skin:'on skin above wound',side:'second TQ side-by-side',over:'over the wound',below:'below the wound'})[a.place]||''}`;
+    case 'pack': return `Hemostatic gauze + pressure (${a.p} min): ${wn(a.w)}`;
+    case 'seal': return `${a.type==='vented'?'Vented':'Non-vented'} chest seal: ${wn(a.w)}`;
+    case 'ndc': return `Needle decompression, ${a.side==='L'?'left':'right'} ${NDCSITE[a.site]||''}`;
+    case 'npa': return `NPA + BVM, ${a.rate}/min`;
+    case 'meds': { const D=DRUGS[a.drug]; return `${D?D.n:a.drug} ${a.dose||''} ${a.route||''}`; }
+    case 'dress': return `Dressed: ${wn(a.w)}`;
+    case 'splint': return a.how==='ok'?'Splint (impaled object left in place)':'Splint (impaled object removed)';
+    case 'coverBurn': return `Burns covered (${({dry:'dry sterile',wet:'wet saline',oint:'ointment, left open'})[a.how]||a.how})`;
+    case 'headGauze': return `Scalp wound: ${({gentle:'hemostatic gauze, gentle pressure',pack:'packed',staple:'closed'})[a.how]||a.how}`;
+    case 'shield': return `Eye: ${({rigid:'rigid eye shield',patch:'pressure patch'})[a.how]||a.how||'covered'}`;
+    case 'cric': return `Surgical cric${a.lido==='yes'?' (lidocaine)':''}`;
+    case 'pox': return 'Pulse oximeter on';
+    default: return (TEST_LABEL[d.id]||ACT[d.id].l).replace(/…$/,'').replace(/^▶ /,'');
+  }
+}
+function intervList(S){ const out=[]; if(S.sc.existingTQ) out.push(`<div><span class="ts">earlier</span>Tourniquet, ${LIMBNAME[S.sc.existingTQ.limb]} (placed by buddy)</div>`);
+  S.st.did.filter(d=>INTERV.has(d.id)).forEach(d=>out.push(`<div><span class="ts">T+${tfmt(S.sc.ago*60+d.t)}</span>${esc(intervText(S,d))}</div>`));
+  return out.join(''); }
 function bodySvgSim(S){
   const sc=S.sc, st=S.st, burned=new Set(sc.burnRegions||[]);
   const fig=(v,dx)=>`<g transform="translate(${dx},0)">${BODY.filter(b=>b[3]===v).map(b=>b[4].replace('/>',` class="region ${burned.has(b[0])?'burn':''}"></`+b[4].match(/^<(\w+)/)[1]+'>')).join('')}<text x="100" y="378" text-anchor="middle" fill="#9aa3a8" font-size="13">${v==='f'?'FRONT':'BACK'}</text><text x="28" y="250" text-anchor="middle" fill="#9aa3a8" font-size="12" font-weight="700">${v==='f'?'R':'L'}</text><text x="172" y="250" text-anchor="middle" fill="#9aa3a8" font-size="12" font-weight="700">${v==='f'?'L':'R'}</text></g>`;
-  let s=`<svg viewBox="0 0 440 390" width="100%">${fig('f',0)}${fig('b',220)}`;
+  const did=id=>st.did.some(d=>d.id===id), doneArgs=id=>st.did.filter(d=>d.id===id).map(d=>d.a);
+  let s=`<svg viewBox="0 0 440 390" width="100%"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e8e8e8" opacity=".35"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2.5"/></pattern></defs>`;
+  // litter + warming wrap sit behind the figures
+  if(did('litter')) for(const dx of [0,220]) s+=`<rect x="${dx+20}" y="4" width="6" height="364" rx="3" fill="#6b5a3e"/><rect x="${dx+174}" y="4" width="6" height="364" rx="3" fill="#6b5a3e"><title>Litter</title></rect>`;
+  if(did('warm')) for(const dx of [0,220]) s+=`<rect x="${dx+30}" y="4" width="140" height="362" rx="22" fill="#c9a54a" opacity=".13" stroke="#c9a54a" stroke-width="1.5" stroke-dasharray="6 4"><title>Warming blanket + enclosure bag</title></rect>`;
+  s+=`${fig('f',0)}${fig('b',220)}`;
+  // burn dressings
+  if(doneArgs('coverBurn').length) BODY.filter(b=>burned.has(b[0])).forEach(b=>{ const dx=b[3]==='b'?220:0; s+=`<g transform="translate(${dx},0)">${b[4].replace('/>',' fill="url(#hatch)" stroke="none"><title>Burn dressing</title></'+b[4].match(/^<(\w+)/)[1]+'>')}</g>`; });
+  // head
+  if(did('headGauze')) s+=`<rect x="77" y="14" width="46" height="9" rx="4" fill="#f2f2f2" opacity=".95"><title>Head dressing</title></rect>`;
+  if(did('npa')) s+=`<rect x="98" y="40" width="4" height="12" rx="2" fill="#d9a066"><title>NPA</title></rect><path d="M84 58 Q100 72 116 58" fill="#5b9bd5" opacity=".55"><title>BVM</title></path>`;
+  if(did('cric')) s+=`<rect x="92" y="64" width="16" height="6" rx="2" fill="#e6e8e6"><title>Cric tube</title></rect>`;
+  // needle decompression sites (front view: casualty's left = +x)
+  const NDCXY={mcl2:[19,92],aal5:[31,128],aal2:[31,92],mcl5:[19,128],stern:[9,112]};
+  const ndcs=[...doneArgs('ndc').map(a=>[a.side,a.site]), ...(did('biNDC')?[['L','aal5'],['R','aal5']]:[])];
+  ndcs.forEach(([side,site])=>{ const o=NDCXY[site]; if(!o) return; const x=100+(side==='L'?1:-1)*o[0], y=o[1];
+    s+=`<line x1="${x+5}" y1="${y-7}" x2="${x}" y2="${y}" stroke="#f39c12" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.5" fill="#f39c12"><title>Needle decompression, ${side==='L'?'left':'right'} ${NDCSITE[site]}</title></circle>`; });
+  // IV and pulse ox on the right arm/hand
+  if(did('iv')) s+=`<line x1="50" y1="150" x2="58" y2="132" stroke="#9ecbff" stroke-width="2"/><rect x="43" y="144" width="14" height="10" rx="2" fill="#9ecbff"><title>IV/IO</title></rect>`;
+  if(did('pox')||did('capno')) s+=`<rect x="41" y="190" width="18" height="12" rx="3" fill="#4fb06d" stroke="#c8f0d4"><title>Pulse oximeter</title></rect>`;
   const LX={RA:[38,62],LA:[138,162],RL:[68,98],LL:[102,132]};
   st.tqs.forEach((q,i)=>{ const [x1,x2]=LX[q.limb]; const w=sc.wounds.find(w=>w.limb===q.limb&&w.tq); const leg=q.limb[1]==='L';
     let y = q.type==='cuf'? (leg?214:88) : (w? w.pos[2]-20 : (leg?230:110)); if(q.type==='side') y-=9;
-    s+=`<rect x="${x1-3}" y="${y}" width="${x2-x1+6}" height="6" rx="2" fill="${q.active?'#111':'#555'}" stroke="${q.active?'#e0b84a':'#777'}" stroke-width="1.2" ${q.active?'':'stroke-dasharray="3 2"'}><title>Tourniquet${q.marked?' (time marked)':''}</title></rect>`; });
+    s+=`<rect x="${x1-3}" y="${y}" width="${x2-x1+6}" height="6" rx="2" fill="${q.active?'#111':'none'}" stroke="#e0b84a" stroke-width="${q.active?1.5:2}" ${q.active?'':'stroke-dasharray="4 3" opacity=".8"'}><title>Tourniquet${q.marked?' (time marked)':''}</title></rect>`; });
   if(st.binder) s+=`<rect x="62" y="186" width="76" height="12" rx="4" fill="#2b4a6b" opacity=".9"><title>Pelvic binder</title></rect>`;
   if(st.shield) s+=`<circle cx="91" cy="33" r="8" fill="none" stroke="#9ecbff" stroke-width="2.5"><title>Rigid eye shield</title></circle>`;
-  if(st.splinted) s+=`<rect x="164" y="120" width="6" height="80" rx="2" fill="#8d9aa3"><title>Splint</title></rect>`;
+  if(st.splinted){ const fw=sc.wounds.find(w=>w.fracture); const lx={RA:[34,63],LA:[137,166],RL:[64,99],LL:[101,136]}[fw&&fw.limb]||[137,166]; const yr=fw&&fw.limb&&fw.limb[1]==='L'?[250,345]:[110,192];
+    s+=`<rect x="${lx[0]}" y="${yr[0]}" width="4" height="${yr[1]-yr[0]}" rx="2" fill="#b7c2c9"/><rect x="${lx[1]-4}" y="${yr[0]}" width="4" height="${yr[1]-yr[0]}" rx="2" fill="#b7c2c9"><title>Splint</title></rect>`; }
   sc.wounds.forEach((w,i)=>{ const ws=st.w[w.id]; if(!ws.revealed||w.burn) return; const [v,x,y]=w.pos; const ctl=woundControlled(S,w);
-    if(ws.sealed) s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="3" fill="#2b6cb0" opacity=".85"/>`;
-    if(ws.packed||ws.dressed||ws.converted||ws.gauze) s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="3" fill="#e8e8e8" opacity=".85"/>`;
+    if(ws.sealed) s+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="4" fill="#2b6cb0" opacity=".9"><title>Chest seal</title></rect>`;
+    if(ws.packed||ws.dressed||ws.converted||ws.gauze) s+=`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="#f2f2f2" opacity=".9"><title>${ws.packed||ws.gauze?'Hemostatic gauze':'Dressing'}</title></rect>`;
     s+=`<circle cx="${x}" cy="${y}" r="7" fill="${ctl?'#7a2e2a':'#e0524a'}" stroke="#fff" stroke-width="1.2"><title>${esc(w.name)}</title></circle><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${i+1}</text>`;
     if(w.junctional && ws.jtq) s+=`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="#e0b84a" stroke-width="3"/>`; });
-  return s+'</svg>';
+  s+='</svg>';
+  // key for whatever is drawn (phones have no hover tooltips)
+  const K=[]; const sw=(c,shape)=>`<i style="display:inline-block;width:${shape==='bar'?14:10}px;height:${shape==='bar'?5:10}px;background:${c};border-radius:2px;margin-right:4px;vertical-align:middle"></i>`;
+  if(st.tqs.length) K.push(sw('#e0b84a','bar')+'tourniquet (dashed = loosened)');
+  if(sc.wounds.some(w=>{const x=st.w[w.id]; return x.packed||x.gauze||x.dressed||x.converted;})||did('headGauze')) K.push(sw('#f2f2f2')+'gauze / dressing');
+  if(sc.wounds.some(w=>st.w[w.id].sealed)) K.push(sw('#2b6cb0')+'chest seal');
+  if(ndcs.length) K.push(sw('#f39c12','bar')+'needle decompression');
+  if(sc.wounds.some(w=>w.junctional&&st.w[w.id].jtq)) K.push('<i style="display:inline-block;width:10px;height:10px;border:2px solid #e0b84a;border-radius:50%;margin-right:4px;vertical-align:middle"></i>junctional TQ');
+  if(st.binder) K.push(sw('#2b4a6b','bar')+'pelvic binder');
+  if(did('iv')) K.push(sw('#9ecbff')+'IV/IO');
+  if(did('pox')||did('capno')) K.push(sw("#4fb06d")+"pulse ox");
+  if(did('npa')) K.push(sw('#d9a066')+'NPA / BVM');
+  if(did('cric')) K.push(sw('#e6e8e6')+'cric');
+  if(st.shield) K.push('<i style="display:inline-block;width:10px;height:10px;border:2px solid #9ecbff;border-radius:50%;margin-right:4px;vertical-align:middle"></i>eye shield');
+  if(st.splinted) K.push(sw('#b7c2c9','bar')+'splint');
+  if(doneArgs('coverBurn').length) K.push(sw('repeating-linear-gradient(45deg,#fff 0 2px,#c2562b 2px 5px)')+'burn dressing');
+  if(did('warm')) K.push(sw('rgba(201,165,74,.35)')+'warming wrap');
+  if(did('litter')) K.push(sw('#6b5a3e','bar')+'litter');
+  return s + (K.length?`<div class="bkey">${K.map(k=>`<span>${k}</span>`).join('')}</div>`:'');
 }
 function simRender(first){
   const S=SIM; if(!S) return; const sc=S.sc, st=S.st;
@@ -1720,6 +1785,7 @@ function simRender(first){
   const hintAct = hint&&hint.act? hint.act.id : null;
   const groups=[]; ACTS.forEach(a=>{ if(st.phase==='TFC' && a.g==='Care Under Fire' && a.id!=='tq') return; if(st.phase==='CUF' && a.g!=='Care Under Fire') return; if(sc.arrest&&['tq'].includes(a.id)&&st.phase==='TFC') {} const g = (st.phase==='TFC'&&a.id==='tq')?'M — Massive hemorrhage':a.g; let G=groups.find(x=>x.g===g); if(!G){G={g,a:[]};groups.push(G);} G.a.push(a); });
   groups.sort((x,y)=>GORDER.indexOf(x.g)-GORDER.indexOf(y.g));
+  if(S.mode==='test'){ groups.length=0; groups.push(...testGroups()); }
   const openG = hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage':hint.act.g) : null;
   const prevOpen = new Set([...document.querySelectorAll('.acts details[open]')].map(d=>d.dataset.g));
   const logP = e=>`<p class="${e.cls}"><span class="ts">T+${tfmt(sc.ago*60+e.t)}</span>${esc(e.text)}</p>`;
@@ -1733,7 +1799,7 @@ function simRender(first){
    <div class="simtop">
      <span class="phase ${st.phase==='CUF'?'cuf':'tfc'}">${st.phase==='CUF'?'CARE UNDER FIRE':'TACTICAL FIELD CARE'}</span>
      <b class="title">${esc(sc.title)}</b><span class="pill">${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'}</span>
-     <span class="muted">${S.mode==='test'?'':'Since injury: '}<b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
+     <span class="muted">${S.mode==='test'?'T+':'Since injury: '}<b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
      <span class="clk" id="sclk"></span>
      <span style="margin-left:auto" class="row acts2">${S.mode==='practice'?`<button class="btn small" onclick="SIM.showHint=!SIM.showHint;simRender()">${S.showHint?'Hide hint':'Hint'}</button>`:''}
      <button class="btn small" onclick="simBriefModal()">Scenario</button>
@@ -1743,6 +1809,7 @@ function simRender(first){
     <div data-pane="cas" class="${mtab==='cas'?'on':''}">
       <div class="panel"><h4>Casualty</h4>${bodySvgSim(S)}
         <div class="wl">${known.length?known.map(o=>`<div><b style="color:${woundControlled(S,o.w)?'#bbb':'#ff8a80'}">${o.i+1}.</b> ${esc(o.w.name)}${woundControlled(S,o.w)||o.w.bleed==='none'||o.w.burn?'':' <b style="color:#ff8a80">BLEEDING</b>'}</div>`).join(''):'<div class="muted">No wounds identified yet.</div>'}</div></div>
+      <div class="panel"><h4>Interventions done</h4><div class="wl iv">${intervList(S)||'<div class="muted">None yet.</div>'}</div></div>
       <div class="panel"><h4>Vitals (shown once you assess them)</h4><div class="vit">${vitHtml}</div>
         <div class="muted" style="font-size:12px;margin-top:6px">IV/IO: ${st.iv?'yes':'no'} · Blood units: ${st.units} · TQs: ${st.tqs.filter(q=>q.active).length}${st.neuro.length?` · Last neuro: ${tfmt(S.t-st.neuro[st.neuro.length-1])} ago`:''}</div></div>
     </div>
@@ -1753,12 +1820,26 @@ function simRender(first){
     <div data-pane="acts" class="acts ${mtab==='acts'?'on':''}">
       <div class="mobonly">${hintHtml}${fbHtml}
         <div class="log recent">${S.log.slice(-2).reverse().map(logP).join('')}</div>
-        <div class="vmini" onclick="simTab('cas')">${vitHtml}</div></div>${groups.map(G=>`<details data-g="${esc(G.g)}" ${(first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':''}><summary>${esc(G.g)}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(a.l)}</button>`).join('')}</details>`).join('')}</div>
+        <div class="vmini" onclick="simTab('cas')">${vitHtml}</div></div>${groups.map(G=>`<details data-g="${esc(G.g)}" ${S.mode==='test'? (prevOpen.has(G.g)?'open':'') : ((first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':'')}><summary>${esc(G.g)}${S.mode==='test'?` <span class="muted" style="font-weight:400">(${G.a.length})</span>`:''}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(actLabel(a,S))}</button>`).join('')}</details>`).join('')}</div>
    </div>
    <div class="mtabs">${[['acts','Actions'],['cas','Casualty'+(bleeding?'<span class="dot"></span>':'')],['log','Log']].map(([k,l])=>`<button class="${mtab===k?'on':''}" onclick="simTab('${k}')">${l}</button>`).join('')}</div>`);
   simClock();
 }
 const GORDER=['Care Under Fire','Tactical Field Care setup','M — Massive hemorrhage','A — Airway','R — Respiration','C — Circulation','H — Hypothermia & head','Eye trauma','P — Pain & meds','W — Wounds & burns','S — Splint','CPR','Reassess','Comms, DD 1380 & evac'];
+/* Test mode: actions grouped by type and sorted A-Z, so the menu doesn't spell out the MARCH sequence */
+const TEST_GROUPS=[
+ ['Scene, fire & team', 'returnFire directCas drag extract beginTFC security bsi triage march disarm talk'],
+ ['Assess & monitor', 'sweep assessTQ shockA airway obstr etco2c reAir armor pox reNDC monR capno pelvis reTQ expose confirm distal reUnit bp refr head pupils neuro eye acuity allergy avpu monP reWounds faceBurn tbsa pms reAll wait'],
+ ['Decide & declare', 'suspectTP tbi opp sbp prio traumaBurn'],
+ ['Treat', 'tq pack jtq sitUp recov suction npa cric cspine seal burp ndc binder loosen tighten convert mark iv meds blood hypo wet warm o2 elevate headGauze shield dress coverBurn burnFluid splint biNDC'],
+ ['Evacuate & report', 'notify lead mist card litter secure stage evacSec']];
+const TEST_LABEL={beginTFC:'Begin Tactical Field Care (fire suppressed)', shockA:'Assess for hemorrhagic shock', sitUp:'Sit casualty up / lean forward', recov:'Recovery position',
+ o2:'Give oxygen', sbp:'Set SBP target', elevate:'Elevate head & torso', warm:'Active warming / enclosure bag', biNDC:'Bilateral needle decompression',
+ head:'Assess for head injury', pupils:'Check pupils & posturing', loosen:'Loosen a tourniquet', monR:'Monitor breathing', neuro:'Neuro reassessment',
+ reAir:'Reassess airway', wait:'Keep monitoring (5 min)', meds:'Give medication…', blood:'Transfuse 1 unit blood product', pack:'Pack wound / hold pressure…',
+ opp:'Decompress the opposite side?', npa:'NPA + bag-valve-mask…', hypo:'Minimize exposure / insulate', capno:'Electronic monitoring (SpO2, EtCO2)', reAll:'Reassess all interventions'};
+const actLabel=(a,S)=> S.mode==='test' ? (TEST_LABEL[a.id]||a.l.replace(/^▶ /,'')) : a.l;
+function testGroups(){ return TEST_GROUPS.map(([g,ids])=>({g, a:ids.split(' ').map(i=>ACT[i]).filter(Boolean).sort((x,y)=>actLabel(x,SIM).localeCompare(actLabel(y,SIM)))})); }
 function simTab(k){ SIM.mtab=k; simRender(); window.scrollTo(0,0); }
 function simBriefModal(){ modal(`<h3 style="margin-top:0">Scenario</h3><p>${esc(SIM.sc.brief)}</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Close</button></div>`); }
 function setMainKeepScroll(h){ const y=window.scrollY; const ac=document.querySelector('.acts'); const ay=ac?ac.scrollTop:0; $('#main').innerHTML=h; window.scrollTo(0,y); }
