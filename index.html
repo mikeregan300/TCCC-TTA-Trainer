@@ -118,7 +118,7 @@ main.wide{max-width:1420px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:10px}
 .panel h4{margin:0 0 8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .vit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.vit div{background:#0f1214;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.vit>div{background:#0f1214;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 .vit .l{font-size:10.5px;color:var(--muted);text-transform:uppercase}
 .vit .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .vit .v.bad{color:var(--bad)}.vit .v.warn{color:var(--accent2)}.vit .v.ok{color:var(--good)}
@@ -140,6 +140,58 @@ main.wide{max-width:1420px}
 .log{height:calc(100vh - 290px);min-height:320px}
 @media(max-width:1250px){.simgrid{grid-template-columns:290px 1fr 300px}}
 @media(max-width:1000px){.simgrid{grid-template-columns:1fr 1fr}.simgrid>div:nth-child(2){grid-column:1 / -1;order:-1}.log{height:300px}}
+/* phone layout */
+.mobonly,.mobinline{display:none}
+.mtabs{display:none}
+@media(max-width:700px){
+  html,body{font-size:15px}
+  header{position:static;flex-wrap:wrap;gap:6px 10px;padding:8px 10px}
+  header .count{font-size:12px}
+  nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
+  nav button{white-space:nowrap;padding:8px 11px;flex:none}
+  main{padding:14px 12px 70px}
+  h1{font-size:21px}
+  .grid{grid-template-columns:1fr}
+  .seqwrap{grid-template-columns:1fr}
+  .fact{flex-wrap:wrap}.fact .ft{flex-basis:100%}
+  .lanebar{top:0}
+  .qbox{padding:14px}
+  .svgwrap{padding:3px;margin:0 -6px}
+  .opt,.step{padding:12px 13px}
+  table.t{display:block;overflow-x:auto;white-space:nowrap}
+  .modal{align-items:flex-end}
+  .modal .card{width:100%;max-width:none;max-height:88vh;border-radius:14px 14px 0 0;padding:14px}
+  .fm label.r{padding:10px 11px}
+  .item{padding:8px 10px}
+  /* simulator */
+  main.wide:has(.simgrid){padding:0 0 64px}
+  .simtop{position:sticky;top:0;z-index:8;background:#101315;border-bottom:1px solid var(--line);padding:7px 10px;margin:0;gap:6px 8px}
+  .simtop .title,.simtop .pill{display:none}
+  .simtop .clk{font-size:18px}
+  .simtop .phase{font-size:11px;padding:3px 9px}
+  .simtop .acts2{margin-left:auto}
+  .simtop .acts2 .btn{padding:6px 9px;font-size:12.5px}
+  .simgrid{display:block;padding:10px}
+  .simgrid>[data-pane]{display:none}
+  .simgrid>[data-pane].on{display:block}
+  .deskonly{display:none!important}
+  .mobonly{display:block}.mobinline{display:inline}
+  .log{height:auto;min-height:0;max-height:none}
+  .acts .ab{padding:12px 12px;font-size:14.5px}
+  .acts summary{padding:11px 12px;font-size:14px}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:#101315;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .mtabs button{flex:1;background:none;border:0;color:var(--muted);padding:12px 4px;font-weight:700;font-size:13.5px;position:relative}
+  .mtabs button.on{color:var(--text);box-shadow:inset 0 3px 0 var(--accent)}
+  .mtabs .dot{display:inline-block;min-width:8px;height:8px;border-radius:9px;background:var(--crit);margin-left:5px;vertical-align:middle}
+  .recent{background:#0f1214;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:10px;font-size:13.5px}
+  .recent p{margin:0 0 4px}.recent p:last-child{margin:0}
+  .vmini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:10px}
+  .vmini>div{background:#0f1214;border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+  .vmini .l{font-size:9.5px;color:var(--muted);text-transform:uppercase}
+  .vmini .v{font-size:14px;font-weight:700}
+  .vmini .v.bad{color:var(--bad)}.vmini .v.warn{color:var(--accent2)}.vmini .v.ok{color:var(--good)}
+}
 @media print{
   header,.lanebar .btn,.noprint{display:none!important}
   body,html{background:#fff;color:#000}
@@ -1670,34 +1722,44 @@ function simRender(first){
   groups.sort((x,y)=>GORDER.indexOf(x.g)-GORDER.indexOf(y.g));
   const openG = hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage':hint.act.g) : null;
   const prevOpen = new Set([...document.querySelectorAll('.acts details[open]')].map(d=>d.dataset.g));
-  const logHtml = S.log.slice().reverse().map(e=>`<p class="${e.cls}"><span class="ts">T+${tfmt(sc.ago*60+e.t)}</span>${esc(e.text)}</p>`).join('');
+  const logP = e=>`<p class="${e.cls}"><span class="ts">T+${tfmt(sc.ago*60+e.t)}</span>${esc(e.text)}</p>`;
+  const logHtml = S.log.slice().reverse().map(logP).join('');
+  const mtab = S.mtab||'acts';
+  const bleeding = known.some(o=>!woundControlled(S,o.w)&&o.w.bleed!=='none'&&!o.w.burn);
+  const hintHtml = hint?`<div class="hintbox">${hint.it?`<div class="muted" style="font-size:12px">NEXT ON THE CHECKLIST ${hint.it.c?'<span class="cbadge" style="width:16px;height:16px;font-size:10px">C</span>':''}</div><div>${md(hint.it.text)}</div>`:''}${hint.txt?`<div style="margin-top:4px">${esc(hint.txt)}</div>`:''}${hint.act?`<div style="margin-top:6px">→ <button class="btn small pri" onclick="simDo('${hint.act.id}')">${esc(hint.act.l)}</button></div>`:''}</div>`:'';
+  const fbHtml = S.fb&&S.mode!=='test'?`<div class="fbbox ${S.fb.good?'good':''}">${S.fb.good?'✓ ':'⚠ '}${esc(S.fb.msg)}</div>`:'';
+  const vitHtml = `${hr}${rad}${av}${sp}${rr}${bp}`;
   setMainKeepScroll(`
    <div class="simtop">
      <span class="phase ${st.phase==='CUF'?'cuf':'tfc'}">${st.phase==='CUF'?'CARE UNDER FIRE':'TACTICAL FIELD CARE'}</span>
-     <b>${esc(sc.title)}</b><span class="pill">${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'}</span>
-     <span class="muted">Since injury: <b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
+     <b class="title">${esc(sc.title)}</b><span class="pill">${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'}</span>
+     <span class="muted">${S.mode==='test'?'':'Since injury: '}<b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
      <span class="clk" id="sclk"></span>
-     <span style="margin-left:auto" class="row">${S.mode==='practice'?`<button class="btn small" onclick="SIM.showHint=!SIM.showHint;simRender()">${S.showHint?'Hide hint':'Hint'}</button>`:''}
+     <span style="margin-left:auto" class="row acts2">${S.mode==='practice'?`<button class="btn small" onclick="SIM.showHint=!SIM.showHint;simRender()">${S.showHint?'Hide hint':'Hint'}</button>`:''}
      <button class="btn small" onclick="simBriefModal()">Scenario</button>
-     <button class="btn pri small" onclick="if(confirm('Hand off to MEDEVAC and grade this run?')) simEnd()">${sc.arrest?'Discontinue care / grade':'Hand off to MEDEVAC (grade)'}</button></span>
+     <button class="btn pri small" onclick="if(confirm('Hand off to MEDEVAC and grade this run?')) simEnd()"><span class="deskonly">${sc.arrest?'Discontinue care / grade':'Hand off to MEDEVAC (grade)'}</span><span class="mobinline">${sc.arrest?'Stop / grade':'Evac &amp; grade'}</span></button></span>
    </div>
    <div class="simgrid">
-    <div>
+    <div data-pane="cas" class="${mtab==='cas'?'on':''}">
       <div class="panel"><h4>Casualty</h4>${bodySvgSim(S)}
         <div class="wl">${known.length?known.map(o=>`<div><b style="color:${woundControlled(S,o.w)?'#bbb':'#ff8a80'}">${o.i+1}.</b> ${esc(o.w.name)}${woundControlled(S,o.w)||o.w.bleed==='none'||o.w.burn?'':' <b style="color:#ff8a80">BLEEDING</b>'}</div>`).join(''):'<div class="muted">No wounds identified yet.</div>'}</div></div>
-      <div class="panel"><h4>Vitals (shown once you assess them)</h4><div class="vit">${hr}${rad}${av}${sp}${rr}${bp}</div>
+      <div class="panel"><h4>Vitals (shown once you assess them)</h4><div class="vit">${vitHtml}</div>
         <div class="muted" style="font-size:12px;margin-top:6px">IV/IO: ${st.iv?'yes':'no'} · Blood units: ${st.units} · TQs: ${st.tqs.filter(q=>q.active).length}${st.neuro.length?` · Last neuro: ${tfmt(S.t-st.neuro[st.neuro.length-1])} ago`:''}</div></div>
     </div>
-    <div>
-      ${hint?`<div class="hintbox">${hint.it?`<div class="muted" style="font-size:12px">NEXT ON THE CHECKLIST ${hint.it.c?'<span class="cbadge" style="width:16px;height:16px;font-size:10px">C</span>':''}</div><div>${md(hint.it.text)}</div>`:''}${hint.txt?`<div style="margin-top:4px">${esc(hint.txt)}</div>`:''}${hint.act?`<div style="margin-top:6px">→ <button class="btn small pri" onclick="simDo('${hint.act.id}')">${esc(hint.act.l)}</button></div>`:''}</div>`:''}
-      ${S.fb&&S.mode!=='test'?`<div class="fbbox ${S.fb.good?'good':''}">${S.fb.good?'✓ ':'⚠ '}${esc(S.fb.msg)}</div>`:''}
+    <div data-pane="log" class="${mtab==='log'?'on':''}">
+      <div class="deskonly">${hintHtml}${fbHtml}</div>
       <div class="log" id="slog">${logHtml}</div>
     </div>
-    <div class="acts">${groups.map(G=>`<details data-g="${esc(G.g)}" ${(first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':''}><summary>${esc(G.g)}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(a.l)}</button>`).join('')}</details>`).join('')}</div>
-   </div>`);
+    <div data-pane="acts" class="acts ${mtab==='acts'?'on':''}">
+      <div class="mobonly">${hintHtml}${fbHtml}
+        <div class="log recent">${S.log.slice(-2).reverse().map(logP).join('')}</div>
+        <div class="vmini" onclick="simTab('cas')">${vitHtml}</div></div>${groups.map(G=>`<details data-g="${esc(G.g)}" ${(first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':''}><summary>${esc(G.g)}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(a.l)}</button>`).join('')}</details>`).join('')}</div>
+   </div>
+   <div class="mtabs">${[['acts','Actions'],['cas','Casualty'+(bleeding?'<span class="dot"></span>':'')],['log','Log']].map(([k,l])=>`<button class="${mtab===k?'on':''}" onclick="simTab('${k}')">${l}</button>`).join('')}</div>`);
   simClock();
 }
 const GORDER=['Care Under Fire','Tactical Field Care setup','M — Massive hemorrhage','A — Airway','R — Respiration','C — Circulation','H — Hypothermia & head','Eye trauma','P — Pain & meds','W — Wounds & burns','S — Splint','CPR','Reassess','Comms, DD 1380 & evac'];
+function simTab(k){ SIM.mtab=k; simRender(); window.scrollTo(0,0); }
 function simBriefModal(){ modal(`<h3 style="margin-top:0">Scenario</h3><p>${esc(SIM.sc.brief)}</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Close</button></div>`); }
 function setMainKeepScroll(h){ const y=window.scrollY; const ac=document.querySelector('.acts'); const ay=ac?ac.scrollTop:0; $('#main').innerHTML=h; window.scrollTo(0,y); }
 
