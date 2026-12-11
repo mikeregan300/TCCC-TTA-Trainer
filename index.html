@@ -88,8 +88,9 @@ p.sub{color:var(--muted);margin:0 0 18px}
 /* svg drills */
 .svgwrap{background:#0f1214;border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;justify-content:center}
 svg text{font-family:"Segoe UI",Arial,sans-serif}
-.region{fill:#3a4247;stroke:#596369;stroke-width:1.5;cursor:default}
-.region.burn{fill:#c2562b;stroke:#f08a4b}
+.region{fill:url(#body-shade);stroke:#727d83;stroke-width:1;stroke-linejoin:round}
+.region.burn{fill:url(#burn-shade);stroke:#ffc08b}
+.body-detail{fill:none;stroke:#161d22;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.45;pointer-events:none}
 /* lane */
 .lanebar{position:sticky;top:53px;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .timer{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:100px}
@@ -879,25 +880,53 @@ function tqDrill(){
 
 /* ===================== RULE OF NINES ===================== */
 // Adult Rule of Nines (standard reference): head 9, each arm 9, anterior trunk 18, posterior trunk 18, each leg 18, perineum 1.
+// Both views use the same pose. Treatment and wound coordinates use the front view's
+// local coordinates or the rear view's coordinates with BODY_BACK_X added.
+const BODY_BACK_X = 220;
+const HEAD_SHAPE = 'M88 58 Q79 51 78 42 Q73 43 73 35 Q73 30 78 32 C77 18 86 9 100 9 C114 9 123 18 122 32 Q127 30 127 35 Q127 43 122 42 Q121 51 112 58 Z';
+const TRUNK_SHAPE = 'M88 58 H112 Q112 65 120 68 Q134 72 144 78 C139 84 136 95 137 111 C137 127 130 141 132 155 Q138 172 134 190 Q118 202 100 206 Q82 202 66 190 Q62 172 68 155 C70 141 63 127 63 111 C64 95 61 84 56 78 Q66 72 80 68 Q88 65 88 58 Z';
+const ARM_SHAPE = 'M56 78 C61 84 64 95 63 111 C58 123 58 135 57 147 Q58 156 54 176 L53 182 Q58 189 57 194 Q55 199 52 192 L51 204 Q50 210 46 210 Q39 210 38 202 L38 184 Q37 169 38 156 L41 135 Q41 116 43 101 C43 90 47 82 56 78 Z';
+const LEG_SHAPE = 'M66 190 Q82 202 100 206 C99 227 96 250 96 274 Q97 288 94 308 L91 333 Q96 344 93 351 Q89 355 77 355 Q67 355 67 349 Q67 344 73 335 L73 315 C69 305 67 290 69 277 Q66 257 64 236 C62 215 62 201 66 190 Z';
+const GROIN_SHAPE = 'M83 199 Q100 204 117 199 Q109 207 100 212 Q91 207 83 199 Z';
 const BODY = [
- // id, label, pct, view, svg shape
- ['hf','Head (front)',4.5,'f','<ellipse cx="100" cy="38" rx="24" ry="28"/>'],
- ['tf','Chest & abdomen',18,'f','<rect x="66" y="72" width="68" height="120" rx="10"/>'],
- ['raf','Right arm (front)',4.5,'f','<rect x="38" y="76" width="24" height="120" rx="10"/>'],
- ['laf','Left arm (front)',4.5,'f','<rect x="138" y="76" width="24" height="120" rx="10"/>'],
- ['rlf','Right leg (front)',9,'f','<rect x="68" y="204" width="30" height="150" rx="10"/>'],
- ['llf','Left leg (front)',9,'f','<rect x="102" y="204" width="30" height="150" rx="10"/>'],
- ['pe','Groin (perineum)',1,'f','<rect x="88" y="192" width="24" height="14" rx="4"/>'],
- ['hb','Head (back)',4.5,'b','<ellipse cx="100" cy="38" rx="24" ry="28"/>'],
- ['tb','Back',18,'b','<rect x="66" y="72" width="68" height="132" rx="10"/>'],
- ['lab','Left arm (back)',4.5,'b','<rect x="38" y="76" width="24" height="120" rx="10"/>'],
- ['rab','Right arm (back)',4.5,'b','<rect x="138" y="76" width="24" height="120" rx="10"/>'],
- ['llb','Left leg (back)',9,'b','<rect x="68" y="208" width="30" height="146" rx="10"/>'],
- ['rlb','Right leg (back)',9,'b','<rect x="102" y="208" width="30" height="146" rx="10"/>']
+  // id, label, pct, view, path, mirrored horizontally
+  ['hf','Head (front)',4.5,'f',HEAD_SHAPE],
+  ['tf','Chest & abdomen',18,'f',TRUNK_SHAPE],
+  ['raf','Right arm (front)',4.5,'f',ARM_SHAPE],
+  ['laf','Left arm (front)',4.5,'f',ARM_SHAPE,true],
+  ['rlf','Right leg (front)',9,'f',LEG_SHAPE],
+  ['llf','Left leg (front)',9,'f',LEG_SHAPE,true],
+  ['pe','Groin (perineum)',1,'f',GROIN_SHAPE],
+  ['hb','Head (back)',4.5,'b',HEAD_SHAPE],
+  ['tb','Back',18,'b',TRUNK_SHAPE],
+  ['lab','Left arm (back)',4.5,'b',ARM_SHAPE],
+  ['rab','Right arm (back)',4.5,'b',ARM_SHAPE,true],
+  ['llb','Left leg (back)',9,'b',LEG_SHAPE],
+  ['rlb','Right leg (back)',9,'b',LEG_SHAPE,true]
 ];
+
+const BODY_DETAILS = {
+  f:'M83 31 Q89 28 96 32 M104 32 Q111 28 117 31 M84 35 Q89 33 94 35 M106 35 Q111 33 116 35 M100 34 L98 43 Q100 44 103 43 M94 49 Q100 47 106 49 M92 59 L95 68 M108 59 L105 68 M70 79 Q85 76 97 83 M130 79 Q115 76 103 83 M100 85 V123 M69 105 Q83 116 97 110 M103 110 Q117 116 131 105 M77 139 Q80 147 79 155 M123 139 Q120 147 121 155 M100 158 V166 M68 177 Q81 183 91 195 M132 177 Q119 183 109 195 M47 133 Q51 138 56 135 M153 133 Q149 138 144 135 M75 265 Q82 261 89 267 M111 267 Q118 261 125 265 M84 282 Q81 299 83 321 M116 282 Q119 299 117 321',
+  b:'M80 35 Q85 39 88 49 Q100 56 112 49 Q115 39 120 35 M92 60 Q87 72 74 79 M108 60 Q113 72 126 79 M100 68 Q97 109 101 145 Q103 167 100 186 M66 94 Q82 89 89 109 L86 125 M134 94 Q118 89 111 109 L114 125 M77 143 Q85 151 89 167 M123 143 Q115 151 111 167 M100 185 Q91 199 77 193 M100 185 Q109 199 123 193 M44 136 Q50 131 56 138 M156 136 Q150 131 144 138 M74 272 Q81 267 90 273 M110 273 Q119 267 126 272 M74 291 Q74 308 82 320 M126 291 Q126 308 118 320 M82 320 V336 M118 320 V336'
+};
+
+const BODY_DEFS = `<linearGradient id="body-shade"><stop stop-color="#4e5a61"/><stop offset=".4" stop-color="#89959a"/><stop offset=".65" stop-color="#76848b"/><stop offset="1" stop-color="#48545d"/></linearGradient>
+  <linearGradient id="burn-shade"><stop stop-color="#b94b2c"/><stop offset=".45" stop-color="#ed925c"/><stop offset="1" stop-color="#b94b2c"/></linearGradient>`;
+
+function bodyRegion(region, attributes, label){
+  const [, , , , path, mirror]=region;
+  return `<path d="${path}"${mirror?' transform="translate(200 0) scale(-1 1)"':''} ${attributes}>${label?`<title>${label}</title>`:''}</path>`;
+}
+
+function bodyFigure(view, burned, showRegionNames=false){
+  const front=view==='f';
+  const regions=BODY.filter(b=>b[3]===view).map(b=>bodyRegion(b, `class="region${burned.has(b[0])?' burn':''}"`, showRegionNames?b[1]:'')).join('');
+  return `<g transform="translate(${front?0:BODY_BACK_X},0)">${regions}<path class="body-detail" d="${BODY_DETAILS[view]}"/>
+    <g fill="#9aa3a8" font-size="13" text-anchor="middle"><text x="100" y="378">${front?'FRONT':'BACK'}</text><text x="28" y="250" font-weight="700">${front?'R':'L'}</text><text x="172" y="250" font-weight="700">${front?'L':'R'}</text></g></g>`;
+}
+
 function bodySvg(burned){
-  const fig=(v,title,dx)=>`<g transform="translate(${dx},0)"><text x="100" y="378" text-anchor="middle" fill="#9aa3a8" font-size="13">${title}</text><text x="30" y="250" text-anchor="middle" fill="#9aa3a8" font-size="13" font-weight="700">${v==='f'?'R':'L'}</text><text x="170" y="250" text-anchor="middle" fill="#9aa3a8" font-size="13" font-weight="700">${v==='f'?'L':'R'}</text>${BODY.filter(b=>b[3]===v).map(b=>b[4].replace('/>',` class="region ${burned.has(b[0])?'burn':''}"><title>${b[1]}</title></`+b[4].match(/^<(\w+)/)[1]+'>')).join('')}</g>`;
-  return `<svg viewBox="0 0 440 390" width="520" style="max-width:100%">${fig('f','FRONT',0)}${fig('b','BACK',220)}</svg>`;
+  return `<svg viewBox="0 0 440 390" width="520" style="max-width:100%"><defs>${BODY_DEFS}</defs>${bodyFigure('f',burned,true)}${bodyFigure('b',burned,true)}</svg>`;
 }
 function ninesDrill(){
   const N=5; let i=0, score=0;
@@ -1702,7 +1731,7 @@ function intervText(S,d){
     case 'meds': { const D=DRUGS[a.drug]; return `${D?D.n:a.drug} ${a.dose||''} ${a.route||''}`; }
     case 'dress': return `Dressed: ${wn(a.w)}`;
     case 'splint': return a.how==='ok'?'Splint (impaled object left in place)':'Splint (impaled object removed)';
-    case 'coverBurn': return `Burns covered (${({dry:'dry sterile',wet:'wet saline',oint:'ointment, left open'})[a.how]||a.how})`;
+    case 'coverBurn': return ({dry:'Dry sterile burn dressings',wet:'Wet saline burn dressings',oint:'Burn ointment applied, burns left open'})[a.how];
     case 'headGauze': return `Scalp wound: ${({gentle:'hemostatic gauze, gentle pressure',pack:'packed',staple:'closed'})[a.how]||a.how}`;
     case 'shield': return `Eye: ${({rigid:'rigid eye shield',patch:'pressure patch'})[a.how]||a.how||'covered'}`;
     case 'cric': return `Surgical cric${a.lido==='yes'?' (lidocaine)':''}`;
@@ -1715,18 +1744,22 @@ function intervList(S){ const out=[]; if(S.sc.existingTQ) out.push(`<div><span c
   return out.join(''); }
 function bodySvgSim(S){
   const sc=S.sc, st=S.st, burned=new Set(sc.burnRegions||[]);
-  const fig=(v,dx)=>`<g transform="translate(${dx},0)">${BODY.filter(b=>b[3]===v).map(b=>b[4].replace('/>',` class="region ${burned.has(b[0])?'burn':''}"></`+b[4].match(/^<(\w+)/)[1]+'>')).join('')}<text x="100" y="378" text-anchor="middle" fill="#9aa3a8" font-size="13">${v==='f'?'FRONT':'BACK'}</text><text x="28" y="250" text-anchor="middle" fill="#9aa3a8" font-size="12" font-weight="700">${v==='f'?'R':'L'}</text><text x="172" y="250" text-anchor="middle" fill="#9aa3a8" font-size="12" font-weight="700">${v==='f'?'L':'R'}</text></g>`;
   const did=id=>st.did.some(d=>d.id===id), doneArgs=id=>st.did.filter(d=>d.id===id).map(d=>d.a);
-  let s=`<svg viewBox="0 0 440 390" width="100%"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e8e8e8" opacity=".35"/><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2.5"/></pattern></defs>`;
+  const burnTreatment=doneArgs('coverBurn').at(-1)?.how;
+  const burnDressing={dry:{label:'Dry burn dressing',color:'#fff'},wet:{label:'Wet burn dressing',color:'#9ecbff'}}[burnTreatment];
+  let s=`<svg viewBox="0 0 440 390" width="100%"><defs>${BODY_DEFS}${burnDressing?`<pattern id="burn-dressing" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="${burnDressing.color}" opacity=".35"/><line x1="0" y1="0" x2="0" y2="6" stroke="${burnDressing.color}" stroke-width="2.5"/></pattern>`:''}</defs>`;
   // litter + warming wrap sit behind the figures
-  if(did('litter')) for(const dx of [0,220]) s+=`<rect x="${dx+20}" y="4" width="6" height="364" rx="3" fill="#6b5a3e"/><rect x="${dx+174}" y="4" width="6" height="364" rx="3" fill="#6b5a3e"><title>Litter</title></rect>`;
-  if(did('warm')) for(const dx of [0,220]) s+=`<rect x="${dx+30}" y="4" width="140" height="362" rx="22" fill="#c9a54a" opacity=".13" stroke="#c9a54a" stroke-width="1.5" stroke-dasharray="6 4"><title>Warming blanket + enclosure bag</title></rect>`;
-  s+=`${fig('f',0)}${fig('b',220)}`;
+  if(did('litter')) for(const dx of [0,BODY_BACK_X]) s+=`<rect x="${dx+20}" y="4" width="6" height="364" rx="3" fill="#6b5a3e"/><rect x="${dx+174}" y="4" width="6" height="364" rx="3" fill="#6b5a3e"><title>Litter</title></rect>`;
+  if(did('warm')) for(const dx of [0,BODY_BACK_X]) s+=`<rect x="${dx+30}" y="4" width="140" height="362" rx="22" fill="#c9a54a" opacity=".13" stroke="#c9a54a" stroke-width="1.5" stroke-dasharray="6 4"><title>Warming blanket + enclosure bag</title></rect>`;
+  s+=`${bodyFigure('f',burned)}${bodyFigure('b',burned)}`;
   // burn dressings
-  if(doneArgs('coverBurn').length) BODY.filter(b=>burned.has(b[0])).forEach(b=>{ const dx=b[3]==='b'?220:0; s+=`<g transform="translate(${dx},0)">${b[4].replace('/>',' fill="url(#hatch)" stroke="none"><title>Burn dressing</title></'+b[4].match(/^<(\w+)/)[1]+'>')}</g>`; });
+  if(burnDressing) BODY.filter(b=>burned.has(b[0])).forEach(b=>{
+    const dx=b[3]==='b'?BODY_BACK_X:0;
+    s+=`<g transform="translate(${dx},0)">${bodyRegion(b,'fill="url(#burn-dressing)"',burnDressing.label)}</g>`;
+  });
   // head
-  if(did('headGauze')) s+=`<rect x="77" y="14" width="46" height="9" rx="4" fill="#f2f2f2" opacity=".95"><title>Head dressing</title></rect>`;
-  if(did('npa')) s+=`<rect x="98" y="40" width="4" height="12" rx="2" fill="#d9a066"><title>NPA</title></rect><path d="M84 58 Q100 72 116 58" fill="#5b9bd5" opacity=".55"><title>BVM</title></path>`;
+  if(did('headGauze')) s+=`<path d="M85 16 Q100 6 115 16 L117 23 Q100 14 83 23 Z" fill="#f2f2f2" opacity=".95"><title>Head dressing</title></path>`;
+  if(did('npa')) s+=`<path d="M100 38 Q107 41 111 52 Q100 59 89 52 Q93 41 100 38 Z" fill="#5b9bd5" opacity=".55"><title>BVM</title></path><rect x="98" y="41" width="4" height="9" rx="2" fill="#d9a066"><title>NPA</title></rect>`;
   if(did('cric')) s+=`<rect x="92" y="64" width="16" height="6" rx="2" fill="#e6e8e6"><title>Cric tube</title></rect>`;
   // needle decompression sites (front view: casualty's left = +x)
   const NDCXY={mcl2:[19,92],aal5:[31,128],aal2:[31,92],mcl5:[19,128],stern:[9,112]};
@@ -1735,15 +1768,22 @@ function bodySvgSim(S){
     s+=`<line x1="${x+5}" y1="${y-7}" x2="${x}" y2="${y}" stroke="#f39c12" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.5" fill="#f39c12"><title>Needle decompression, ${side==='L'?'left':'right'} ${NDCSITE[site]}</title></circle>`; });
   // IV and pulse ox on the right arm/hand
   if(did('iv')) s+=`<line x1="50" y1="150" x2="58" y2="132" stroke="#9ecbff" stroke-width="2"/><rect x="43" y="144" width="14" height="10" rx="2" fill="#9ecbff"><title>IV/IO</title></rect>`;
-  if(did('pox')||did('capno')) s+=`<rect x="41" y="190" width="18" height="12" rx="3" fill="#4fb06d" stroke="#c8f0d4"><title>Pulse oximeter</title></rect>`;
-  const LX={RA:[38,62],LA:[138,162],RL:[68,98],LL:[102,132]};
-  st.tqs.forEach((q,i)=>{ const [x1,x2]=LX[q.limb]; const w=sc.wounds.find(w=>w.limb===q.limb&&w.tq); const leg=q.limb[1]==='L';
-    let y = q.type==='cuf'? (leg?214:88) : (w? w.pos[2]-20 : (leg?230:110)); if(q.type==='side') y-=9;
-    s+=`<rect x="${x1-3}" y="${y}" width="${x2-x1+6}" height="6" rx="2" fill="${q.active?'#111':'none'}" stroke="#e0b84a" stroke-width="${q.active?1.5:2}" ${q.active?'':'stroke-dasharray="4 3" opacity=".8"'}><title>Tourniquet${q.marked?' (time marked)':''}</title></rect>`; });
+  if(did('pox')||did('capno')) s+=`<rect x="38" y="196" width="14" height="9" rx="3" fill="#4fb06d" stroke="#c8f0d4"><title>Pulse oximeter</title></rect>`;
+  st.tqs.forEach(q=>{
+    const w=sc.wounds.find(w=>w.limb===q.limb&&w.tq), leg=q.limb[1]==='L';
+    let y=q.type==='cuf'?(leg?214:88):(w?w.pos[2]-20:(leg?230:110));
+    if(q.type==='side') y-=9;
+    const [inner,outer]=leg?(y>=270?[96,68]:[99,62]):(y>=125?[58,38]:[64,42]);
+    const x=q.limb[0]==='L'?200-inner:outer;
+    s+=`<rect x="${x-1}" y="${y}" width="${inner-outer+2}" height="6" rx="2" fill="${q.active?'#111':'none'}" stroke="#e0b84a" stroke-width="${q.active?1.5:2}" ${q.active?'':'stroke-dasharray="4 3" opacity=".8"'}><title>Tourniquet${q.marked?' (time marked)':''}</title></rect>`;
+  });
   if(st.binder) s+=`<rect x="62" y="186" width="76" height="12" rx="4" fill="#2b4a6b" opacity=".9"><title>Pelvic binder</title></rect>`;
   if(st.shield) s+=`<circle cx="91" cy="33" r="8" fill="none" stroke="#9ecbff" stroke-width="2.5"><title>Rigid eye shield</title></circle>`;
-  if(st.splinted){ const fw=sc.wounds.find(w=>w.fracture); const lx={RA:[34,63],LA:[137,166],RL:[64,99],LL:[101,136]}[fw&&fw.limb]||[137,166]; const yr=fw&&fw.limb&&fw.limb[1]==='L'?[250,345]:[110,192];
-    s+=`<rect x="${lx[0]}" y="${yr[0]}" width="4" height="${yr[1]-yr[0]}" rx="2" fill="#b7c2c9"/><rect x="${lx[1]-4}" y="${yr[0]}" width="4" height="${yr[1]-yr[0]}" rx="2" fill="#b7c2c9"><title>Splint</title></rect>`; }
+  if(st.splinted){
+    const limb=sc.wounds.find(w=>w.fracture)?.limb||'LA';
+    const rails=limb[1]==='L'?'M65 250 L70 340 M97 250 L91 340':'M41 115 L37 192 M60 115 L53 192';
+    s+=`<path d="${rails}"${limb[0]==='L'?' transform="translate(200 0) scale(-1 1)"':''} fill="none" stroke="#b7c2c9" stroke-width="4" stroke-linecap="round"><title>Splint</title></path>`;
+  }
   sc.wounds.forEach((w,i)=>{ const ws=st.w[w.id]; if(!ws.revealed||w.burn) return; const [v,x,y]=w.pos; const ctl=woundControlled(S,w);
     if(ws.sealed) s+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="4" fill="#2b6cb0" opacity=".9"><title>Chest seal</title></rect>`;
     if(ws.packed||ws.dressed||ws.converted||ws.gauze) s+=`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="#f2f2f2" opacity=".9"><title>${ws.packed||ws.gauze?'Hemostatic gauze':'Dressing'}</title></rect>`;
@@ -1764,7 +1804,7 @@ function bodySvgSim(S){
   if(did('cric')) K.push(sw('#e6e8e6')+'cric');
   if(st.shield) K.push('<i style="display:inline-block;width:10px;height:10px;border:2px solid #9ecbff;border-radius:50%;margin-right:4px;vertical-align:middle"></i>eye shield');
   if(st.splinted) K.push(sw('#b7c2c9','bar')+'splint');
-  if(doneArgs('coverBurn').length) K.push(sw('repeating-linear-gradient(45deg,#fff 0 2px,#c2562b 2px 5px)')+'burn dressing');
+  if(burnDressing) K.push(sw(`repeating-linear-gradient(45deg,${burnDressing.color} 0 2px,#c2562b 2px 5px)`)+burnDressing.label.toLowerCase());
   if(did('warm')) K.push(sw('rgba(201,165,74,.35)')+'warming wrap');
   if(did('litter')) K.push(sw('#6b5a3e','bar')+'litter');
   return s + (K.length?`<div class="bkey">${K.map(k=>`<span>${k}</span>`).join('')}</div>`:'');
