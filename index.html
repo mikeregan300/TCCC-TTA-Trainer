@@ -20,6 +20,8 @@ nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;border:0;color:var(--muted);padding:7px 12px;border-radius:8px}
 nav button:hover{color:var(--text);background:var(--panel)}
 nav button.on{color:var(--text);background:var(--panel2)}
+header .bugbtn{background:none;border:1px solid var(--line);color:var(--muted,#9aa3a8);border-radius:6px;padding:4px 9px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+header .bugbtn:hover{color:var(--text);border-color:#666}
 header .count{margin-left:auto;color:var(--accent2);font-weight:600;white-space:nowrap;font-size:13px}
 main{max-width:1100px;margin:0 auto;padding:22px 20px 80px}
 h1{font-size:24px;margin:4px 0 6px} h2{font-size:19px;margin:22px 0 10px} h3{font-size:16px;margin:14px 0 8px}
@@ -209,6 +211,7 @@ main.wide{max-width:1420px}
   <div class="brand">TTA <span>TRAINER</span></div>
   <nav id="nav"></nav>
   <div class="count" id="count"></div>
+  <button class="bugbtn" onclick="bugModal()" title="Report a bug">🐞 <span class="deskonly">Report bug</span></button>
 </header>
 <main id="main"></main>
 <div id="modal"></div>
@@ -488,7 +491,9 @@ function closeModal(){ $('#modal').innerHTML=''; }
 /* ===================== NAV ===================== */
 const VIEWS = [['home','Home'],['checklist','Checklist'],['drills','Drills'],['sim','Simulator'],['lane','Lane Self-Check'],['progress','Progress']];
 let laneTimer=null;
+let CURVIEW='home';
 function go(v, arg){
+  CURVIEW=v;
   if(laneTimer && v!=='lane'){ /* keep timer running in background */ }
   $('#nav').innerHTML = VIEWS.map(([k,n])=>`<button class="${k===v||(v.startsWith('d-')&&k==='drills')?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
   (VIEW_FN[v]||VIEW_FN.home)(arg);
@@ -1883,6 +1888,32 @@ const TEST_LABEL={beginTFC:'Begin Tactical Field Care (fire suppressed)', shockA
 const actLabel=(a,S)=> S.mode==='test' ? (TEST_LABEL[a.id]||a.l.replace(/^▶ /,'')) : a.l;
 function testGroups(){ return TEST_GROUPS.map(([g,ids])=>({g, a:ids.split(' ').map(i=>ACT[i]).filter(Boolean).sort((x,y)=>actLabel(x,SIM).localeCompare(actLabel(y,SIM)))})); }
 function simTab(k){ SIM.mtab=k; simRender(); window.scrollTo(0,0); }
+/* ---------- bug report (opens the user's email app, pre-filled) ---------- */
+const BUG_TO='mikeregan300@gmail.com';
+function bugContext(){
+  const L=['Where: '+(SIM&&!SIM.ended?'Simulator':(VIEWS.find(v=>v[0]===CURVIEW)||[CURVIEW,CURVIEW])[1])];
+  if(SIM){ const S=SIM; L.push(`Scenario: ${S.sc.title} (${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'})`, `Phase: ${S.st.phase} · scenario time ${tfmt(S.t)} · ${S.ended?'graded':'in progress'}`);
+    const last=S.st.did.slice(-6).map(d=>d.id+(Object.keys(d.a).length?'('+Object.values(d.a).join(',')+')':'')).join(' > '); if(last) L.push('Last actions: '+last);
+    const lg=S.log.slice(-4).map(e=>e.text.slice(0,140)); if(lg.length) L.push('Last log lines:\n  '+lg.join('\n  ')); }
+  L.push('Screen: '+innerWidth+'x'+innerHeight, 'Browser: '+navigator.userAgent.slice(0,160), 'Time: '+new Date().toLocaleString());
+  return L.join('\n');
+}
+function bugModal(){
+  modal(`<h3 style="margin-top:0">🐞 Report a bug</h3>
+   <p class="muted" style="font-size:13px;margin-top:0">This opens your email app with a message to ${BUG_TO}. Details about where you are in the app are added automatically.</p>
+   <textarea id="bugtxt" rows="5" style="width:100%;box-sizing:border-box;background:#0d1012;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit" placeholder="What happened? What did you expect to happen?"></textarea>
+   <details style="margin-top:8px"><summary class="muted" style="font-size:13px;cursor:pointer">Details that will be included</summary><pre style="white-space:pre-wrap;font-size:11px;color:#9aa3a8;margin:6px 0 0">${esc(bugContext())}</pre></details>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="bugSend()">Open email</button></div>`);
+  setTimeout(()=>{ const t=$('#bugtxt'); if(t) t.focus(); },50);
+}
+function bugSend(){
+  const what=($('#bugtxt')||{}).value||'';
+  const subj='TTA Trainer bug'+(SIM?': '+SIM.sc.title:'');
+  let body=(what.trim()||'(describe the bug here)')+'\n\n---\n'+bugContext();
+  if(body.length>1800) body=body.slice(0,1800)+'…';
+  location.href=`mailto:${BUG_TO}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  closeModal();
+}
 function simBriefModal(){ modal(`<h3 style="margin-top:0">Scenario</h3><p>${esc(SIM.sc.brief)}</p><div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Close</button></div>`); }
 function setMainKeepScroll(h){ const y=window.scrollY; const ac=document.querySelector('.acts'); const ay=ac?ac.scrollTop:0; $('#main').innerHTML=h; window.scrollTo(0,y); }
 
