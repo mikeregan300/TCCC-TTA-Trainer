@@ -1823,10 +1823,12 @@ function simRender(first){
   const known = sc.wounds.map((w,i)=>({w,i})).filter(o=>st.w[o.w.id].revealed);
   const hint = S.mode==='walk' ? simHint(S) : (S.showHint? simHint(S): null);
   const hintAct = hint&&hint.act? hint.act.id : null;
-  const groups=[]; ACTS.forEach(a=>{ if(st.phase==='TFC' && a.g==='Care Under Fire' && a.id!=='tq') return; if(st.phase==='CUF' && a.g!=='Care Under Fire') return; if(sc.arrest&&['tq'].includes(a.id)&&st.phase==='TFC') {} const g = (st.phase==='TFC'&&a.id==='tq')?'M — Massive hemorrhage':a.g; let G=groups.find(x=>x.g===g); if(!G){G={g,a:[]};groups.push(G);} G.a.push(a); });
+  const groups=[]; ACTS.forEach(a=>{ if(st.phase==='TFC' && a.g==='Care Under Fire' && a.id!=='tq') return; if(st.phase==='CUF' && a.g!=='Care Under Fire') return; if(sc.arrest&&['tq'].includes(a.id)&&st.phase==='TFC') {} const g = (st.phase==='TFC'&&a.id==='tq')?'M — Massive hemorrhage':a.g; const add=g=>{ let G=groups.find(x=>x.g===g); if(!G){G={g,a:[]};groups.push(G);} G.a.push(a); }; add(g);
+    // actions that belong to two MARCH steps (e.g. shock assessment: M and C) are listed in both
+    if(st.phase==='TFC' && a.also && a.id!=='tq' && a.also!=='Care Under Fire') add(a.also); });
   groups.sort((x,y)=>GORDER.indexOf(x.g)-GORDER.indexOf(y.g));
   if(S.mode==='test'){ groups.length=0; groups.push(...testGroups()); }
-  const openG = hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage':hint.act.g) : null;
+  const openG = hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage': (hint.act.also&&hint.it&&hint.act.also.startsWith(SEC_STAGE[hint.it.sec.id]+' '))? hint.act.also : hint.act.g) : null;
   const prevOpen = new Set([...document.querySelectorAll('.acts details[open]')].map(d=>d.dataset.g));
   const logP = e=>`<p class="${e.cls}"><span class="ts">T+${tfmt(sc.ago*60+e.t)}</span>${esc(e.text)}</p>`;
   const logHtml = S.log.slice().reverse().map(logP).join('');
