@@ -2202,36 +2202,36 @@ function casResp(S, id, args){ const o=(RESP_SC[S.sc.id]||{})[id]; const r= o ||
 /* ===================== SIMULATOR: HARD MODE (type what you do) ===================== */
 const KW = {
  returnFire:'return fire|fire back|shoot back|take cover|get to cover|get cover|suppress|suppressive fire|return fire cover',
- directCas:'direct casualty|direct the casualty|tell casualty|tell the casualty|tell him|instruct casualty|self aid|stay engaged|yell at casualty|shout to casualty',
+ directCas:'direct casualty|direct the casualty|tell casualty|tell the casualty|tell him|instruct casualty|self aid|stay engaged|yell at casualty|shout to casualty|tell casualty cover|tell him self aid|instruct self aid|direct self aid',
  drag:'drag|carry|move casualty|move him|pull him|pull casualty|move cover|casualty cover|drag cover|carry cover',
  extract:'burning|stop burning|put out fire|extract',
- tq:'tourniquet|tq|cat|hasty tourniquet|deliberate tourniquet|high and tight',
+ tq:'tourniquet|tq|cat|hasty tourniquet|deliberate tourniquet|high and tight|windlass|tq leg|tq arm|stop bleeding limb',
  beginTFC:'tactical field care|tfc|fire suppressed|begin tfc|start tfc|fire superiority',
  security:'security|perimeter|security perimeter|secure the area|set security',
- bsi:'gloves|bsi|ppe|body substance isolation|glove up',
+ bsi:'gloves|bsi|ppe|body substance isolation|glove up|put gloves|glove',
  triage:'triage|sort casualties|who first',
  march:'march paws|marchpaws|verbalize march|verbalize',
- sweep:'blood sweep|sweep|sweep for bleeding|check for bleeding|bleeding check|blood check',
- assessTQ:'assess tourniquet|check tourniquet|assess tq|check tq|tourniquet effective|assess cuf tourniquet|assess effectiveness',
- pack:'pack|packing|pack wound|pack the wound|hemostatic|combat gauze|gauze|wound packing|direct pressure',
+ sweep:'blood sweep|sweep|sweep for bleeding|check for bleeding|bleeding check|blood check|blood sweep|sweep bleeding|find bleeding|look bleeding|full body sweep|rake',
+ assessTQ:'assess tourniquet|tq work|tq hold|tq effective|tq tight enough|check tourniquet|assess tq|check tq|tourniquet effective|assess cuf tourniquet|assess effectiveness',
+ pack:'pack|packing|pack wound|pack the wound|hemostatic|combat gauze|gauze|wound packing|direct pressure|wound pack|pack gauze|stuff wound|gauze wound',
  jtq:'junctional tourniquet|junctional|jtq|sam junctional',
- shockA:'shock|assess shock|assess for shock|hemorrhagic shock|radial pulse|check radial|mental status',
- airway:'airway|assess airway|check airway|open airway',
+ shockA:'shock|assess shock|assess for shock|hemorrhagic shock|radial pulse|check radial|mental status|perfusion|cap refill|capillary refill|signs shock|shock assessment',
+ airway:'airway|assess airway|check airway|open airway|head tilt chin lift|chin lift|jaw thrust|airway patent|look airway',
  obstr:'obstruction|airway obstruction|obstructed airway|blocked airway',
  sitUp:'sit up|sit him up|lean forward|sitting up',
  recov:'recovery position|recovery|roll on side|lateral position',
- suction:'suction|clear secretions|clear mouth|clear the mouth|clear blood',
+ suction:'suction|suction airway|suction mouth|clear secretions|clear mouth|clear the mouth|clear blood',
  npa:'npa|nasopharyngeal|nasal airway|nasal trumpet|bvm|bag valve|bag valve mask|ventilate|bag him|rescue breaths',
  cric:'cric|cricothyroidotomy|cricothyrotomy|surgical airway',
  etco2c:'confirm placement|confirm airway|confirm tube|etco2 confirm|confirm with etco2',
  cspine:'c spine|cspine|cervical spine|cervical collar|neck stabilization|stabilize neck|collar',
  reAir:'reassess airway|recheck airway',
  armor:'body armor|armor|open armor|remove armor|plate carrier|inspect torso|expose chest|expose torso|check chest|check back',
- pox:'pulse ox|pulse oximeter|pulseox|spo2|assess breathing|check breathing|respirations|respiratory rate|breathing',
+ pox:'pulse ox|pulse oximeter|pulseox|spo2|assess breathing|check breathing|respirations|respiratory rate|breathing|listen lungs|breath sounds|lung sounds|chest rise|respiration|breathing rate',
  suspectTP:'tension pneumothorax|tension pneumo|suspect tension|declare tension|tension pneumothorax suspected',
- seal:'chest seal|seal|occlusive dressing|occlusive|vented seal|hyfin',
+ seal:'chest seal|seal chest wound|occlusive chest|seal|occlusive dressing|occlusive|vented seal|hyfin',
  burp:'burp|burp seal|burp chest seal|remove seal|remove chest seal|lift seal|lift chest seal',
- ndc:'needle decompression|needle decompress|ndc|needle d|decompress|needle the chest|needle chest|needle',
+ ndc:'needle decompression|needle decompress|ndc|needle d|decompress|needle the chest|needle chest|needle|decompress chest|needle thoracostomy',
  reNDC:'reassess ndc|reassess needle|recheck ndc|ndc effective|check ndc',
  opp:'opposite side|other side|decompress other side',
  monR:'monitor breathing|monitor for hypoxia|watch breathing|monitor respirations|monitor for tension|monitor respiratory',
@@ -2246,16 +2246,16 @@ const KW = {
  tighten:'tighten|tighten tourniquet|crank|tighten tq',
  convert:'convert|conversion|convert tourniquet|tourniquet conversion|convert tq',
  mark:'mark|mark tourniquet|mark tourniquets|write time|time on tourniquet|label tourniquet|mark tq',
- iv:'iv|io|intravenous|intraosseous|iv access|io access|start iv|start an iv|get access|vascular access|access',
+ iv:'iv|io|intravenous|intraosseous|iv access|io access|start iv|start an iv|get access|vascular access|access|line|saline lock|fast1|ez io|humeral io|sternal io',
  meds:'medication|medications|meds|drug|txa|tranexamic|calcium|antibiotic|antibiotics|ketamine|esketamine|ceftriaxone|cefadroxil|cephalexin|cwmp|pill pack|pain meds|analgesia|hypertonic|hypertonic saline|hts|plasma|ondansetron|zofran|moxifloxacin|moxi|ertapenem|acetaminophen|tylenol|meloxicam|suzetrigine|epinephrine|epi|epipen|diphenhydramine|benadryl|methylprednisolone|solumedrol|midazolam|versed|give medication',
- blood:'blood|transfuse|transfusion|whole blood|blood product|give blood|unit of blood|lto',
+ blood:'blood|transfuse|transfusion|whole blood|blood product|give blood|unit of blood|lto|fwb|whole blood transfusion|blood transfuse',
  reUnit:'reassess after blood|reassess after transfusion|reassess unit|after unit|reassess after unit',
  bp:'blood pressure|bp|take bp|check bp|pressure cuff',
  refr:'refractory|refractory shock',
  notify:'notify|notify leader|tell leader|notify tactical leader|needs evac|requires evacuation|request evac',
  hypo:'minimize exposure|insulate|insulate from ground|off the ground|hypothermia prevention',
  wet:'wet clothing|wet clothes|remove wet|dry clothes|replace wet',
- warm:'warm|warming|active warming|hypothermia|blanket|hpmk|enclosure|hypothermia wrap|wrap',
+ warm:'warm|warming|active warming|hypothermia|blanket|hpmk|enclosure|hypothermia wrap|wrap|keep warm|heat|hypothermia kit|blizzard blanket|hypothermia prevention kit',
  head:'head injury|assess head|check head|head|assess for head injury',
  tbi:'tbi|traumatic brain injury|brain injury|moderate tbi|severe tbi',
  pupils:'pupils|check pupils|posturing|herniation',
@@ -2267,7 +2267,7 @@ const KW = {
  neuro:'neuro|neuro check|neuro reassessment|neuro exam|neurological|gcs',
  eye:'eye|eyes|assess eye|assess eyes|eye trauma|eye injury|check eyes',
  acuity:'visual acuity|acuity|vision test|test vision|count fingers',
- shield:'eye shield|shield|cover eye|cover the eye|rigid shield',
+ shield:'eye shield|shield|cover eye|cover the eye|rigid shield|eye cover|protect eye|eye protection',
  allergy:'allergies|allergy|allergic|nkda|check allergies',
  avpu:'avpu|document avpu|document mental status|baseline avpu',
  disarm:'disarm|take weapon|take his weapon|remove weapon|secure weapon|secure weapons|take rifle',
@@ -2279,50 +2279,92 @@ const KW = {
  coverBurn:'cover burns|burn dressing|dress burns|cover the burns|burn dressings',
  burnFluid:'burn fluids|burn fluid|fluid resuscitation|burn resuscitation|fluids',
  traumaBurn:'trauma with burns|treat as trauma|trauma casualty with burns|trauma first',
- splint:'splint|splinting|immobilize|fracture',
+ splint:'splint|splinting|immobilize|fracture|sam splint|splint arm|splint leg|immobilize fracture',
  pms:'pms|cms|pulse motor sensation|motor and sensation|recheck pulse motor|circulation motor sensation',
  biNDC:'bilateral|bilateral needle|bilateral needle decompression|bilateral ndc|both sides|decompress both|needle both sides',
  reAll:'reassess all|reassess interventions|reassess everything|reassess all interventions|full reassessment|reassess',
  wait:'wait|keep monitoring|monitor for 5|wait 5|continue monitoring',
  talk:'talk|talk to casualty|talk to him|communicate|reassure|explain care',
- lead:'report to leadership|tactical leadership|leadership|lines 3 4 5|line 3 4 5|report to leader|report lines',
- mist:'mist|mist report|medevac report|relay report|report to medevac|give mist',
- card:'dd 1380|1380|tccc card|casualty card|document|documentation|fill out card',
+ lead:'report to leadership|tactical leadership|leadership|lines 3 4 5|line 3 4 5|report to leader|report lines|nineline|9 line|medevac request',
+ mist:'mist|mist report|medevac report|relay report|report to medevac|give mist|handoff|hand off|give report medevac|report medevac crew',
+ card:'dd 1380|1380|tccc card|casualty card|document|documentation|fill out card|tccc card|casualty card|write card|record|chart',
  litter:'litter|stretcher|put on litter|place on litter',
  secure:'secure gear|secure bandages|secure loose|rotor wash|secure equipment|secure loose items',
  stage:'stage|stage casualties|litter team|litter teams|staging',
  evacSec:'security at evac|evac security|hlz security|security at hlz|security at the evacuation point|maintain security'
 };
-const STOPW = new Set('the a an his him her my to with of on for and at in into from up this that it please then now'.split(' '));
-const KWL = Object.fromEntries(Object.entries(KW).map(([id,s])=>[id, s.split('|').map(k=>normText(k).trim()).filter(Boolean).map(k=>({k, re:new RegExp('(^| )'+k.replace(/[.*+?^${}()[\]\\]/g,'\\$&')+'( |$)'), w:k.split(' ').length*10+k.length/10}))]));
 const DRUGWORDS = {txa:'txa|tranexamic', calcium:'calcium', cefadroxil:'cefadroxil', cephalexin:'cephalexin|keflex', ceftriaxone:'ceftriaxone|rocephin', cwmp:'cwmp|pill pack|wound pack', ketamine:'ketamine', esketamine:'esketamine', midazolam:'midazolam|versed|benzo', hts:'hypertonic|hts', plasma:'plasma',
   acetaminophen:'acetaminophen|tylenol', meloxicam:'meloxicam|mobic', suzetrigine:'suzetrigine', ondansetron:'ondansetron|zofran', moxifloxacin:'moxifloxacin|moxi|avelox', ertapenem:'ertapenem|invanz', epinephrine:'epinephrine|epi|epipen|adrenaline', diphenhydramine:'diphenhydramine|benadryl', methylpred:'methylprednisolone|solumedrol|steroid'};
-function normText(t){ return ' '+t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>!STOPW.has(w)).join(' ')+' '; }
-function parseAction(text){
-  const t=normText(text).trim(); if(!t) return [];
-  const sc=[];
-  for(const [id,ks] of Object.entries(KWL)){ let best=0; for(const k of ks) if(k.re.test(t) && k.w>best) best=k.w; if(best) sc.push({id,score:best}); }
-  return sc.sort((a,b)=>b.score-a.score);
+// ---- forgiving matcher: filler words dropped, synonyms folded to one concept, word endings ignored,
+// ---- typos tolerated, word order ignored. Keywords and typed text go through the same pipeline.
+const STOPW = new Set(('the a an his him her my to with of on for and at in into from up this that it its please then now i ill im will going gonna lets let me you your our we '+
+  'some quick quickly immediately asap apply applied applying put place placed perform performed do doing use using administer administered give gave given insert inserted '+
+  'onto over again also next just go should would can could need needs try trying make sure').split(' '));
+const PHRASES = [[/\bre[ -]?(check|assess|evaluate|examine)\w*/g,'reassess'],[/\bneedle (chest )?decomp\w*/g,'ndc'],[/\bchest decomp\w*/g,'ndc'],[/\bneedle d\b/g,'ndc'],
+  [/\bblood pressure\b/g,'bp'],[/\bpulse ?ox\w*/g,'pulseox'],[/\bnine line\b|\b9 line\b/g,'nineline'],[/\bc ?spine\b/g,'cspine'],[/\bdd ?1380\b/g,'1380'],[/\be ?t ?co2\b/g,'etco2']];
+const SYN = {assess:'check evaluate eval examine exam inspect look assessment', reassess:'reassessment', tq:'tourniquet tourniquets tk', casualty:'patient pt marine victim casualties',
+  bleed:'hemorrhage hemorrhaging', wound:'wounds', medication:'medicine meds drug drugs', iv:'ivs', airway:'airways'};
+const SYNMAP = {}; Object.entries(SYN).forEach(([c,ws])=>ws.split(' ').forEach(w=>SYNMAP[w]=c));
+function stem(w){ if(w.length>5&&w.endsWith('ing')) return w.slice(0,-3); if(w.length>4&&w.endsWith('ed')) return w.slice(0,-2); if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')) return w.slice(0,-1); return w; }
+function toks(t){
+  let x=' '+t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ')+' ';
+  PHRASES.forEach(([re,r])=>x=x.replace(re,r));
+  const fold=w=>{ if(SYNMAP[w]) return SYNMAP[w]; if(w.length>=6){ for(const k in SYNMAP) if(k.length>=6 && lev(w,k)<=(k.length>=9?2:1)) return SYNMAP[k]; } return w; };
+  return x.trim().split(' ').filter(w=>w && !STOPW.has(w)).map(fold).map(stem).map(fold);
 }
+function normText(t){ return ' '+toks(t).join(' ')+' '; }
+function lev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; const D=[]; for(let i=0;i<=a.length;i++){ D[i]=[i]; } for(let j=0;j<=b.length;j++) D[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++){ const c=a[i-1]===b[j-1]?0:1; D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) D[i][j]=Math.min(D[i][j],D[i-2][j-2]+1); } return D[a.length][b.length]; }
+// 0 = exact, 1 = close (typo / prefix), -1 = no match
+function tokMatch(a,b){ if(a===b) return 0; if(a.length<4||b.length<4) return -1; if(a==='re'+b||b==='re'+a) return -1;
+  if((a.length>=4&&b.startsWith(a)) || (b.length>=5&&a.startsWith(b))) return 1;
+  const L=Math.max(a.length,b.length); if(L<=4 && [...a].sort().join('')!==[...b].sort().join('')) return -1; if(lev(a,b)<=(L>=8?2:1)) return 1; return -1; }
+const VOCAB = {};
+const KWL = Object.fromEntries(Object.entries(KW).map(([id,s])=>[id, s.split('|').map(k=>toks(k)).filter(k=>k.length).map(k=>({k}))]));
+Object.entries(KWL).forEach(([id,ks])=>VOCAB[id]=[...new Set(ks.flatMap(x=>x.k))]);
+function kwScore(kt, it){
+  let exact=0, fuzzy=0; const used=new Set();
+  for(const w of kt){ let best=-1, bi=-1; it.forEach((x,i)=>{ if(used.has(i)) return; const m=tokMatch(x,w); if(m===0&&best!==0){ best=0; bi=i; } else if(m===1&&best===-1){ best=1; bi=i; } });
+    if(bi>=0){ used.add(bi); best===0?exact++:fuzzy++; } }
+  const got=exact+fuzzy, miss=kt.length-got;
+  if(!miss) return {full:true, score: kt.length*10 + kt.join(' ').length/10 - fuzzy*0.8};
+  if(kt.length>=2 && got>=Math.ceil(kt.length/2)) return {full:false, score: got*5 - fuzzy*0.5};
+  return null;
+}
+function parseAction(text){
+  const it=toks(text); if(!it.length) return [];
+  const out=[];
+  for(const [id,ks] of Object.entries(KWL)){ let b=null; for(const {k} of ks){ const r=kwScore(k,it); if(r && (!b || (r.full&&!b.full) || (r.full===b.full && r.score>b.score))) b=r; }
+    if(b){ const vocab=VOCAB[id]; const cov=it.filter(x=>vocab.some(v=>tokMatch(x,v)>=0)).length; out.push({id, score:b.score+cov*0.6, full:b.full}); } }
+  return out.sort((a,b)=>(b.full-a.full)||(b.score-a.score));
+}
+const VAGUE=[{t:['control','bleed'],ids:['tq','pack','jtq']},{t:['stop','bleed'],ids:['tq','pack','jtq']},{t:['treat','bleed'],ids:['tq','pack','jtq']},
+  {t:['treat','wound'],ids:['pack','dress','seal']},{t:['fix','airway'],ids:['recov','suction','npa','cric']},{t:['treat','airway'],ids:['recov','suction','npa','cric']},
+  {t:['treat','chest'],ids:['seal','ndc','burp']},{t:['treat','burn'],ids:['coverBurn','burnFluid','tbsa']}];
 let HARD_DRUG=null;
 function typeGo(text){
   const S=SIM; if(!S||S.ended) return;
   const inp=$('#typeact'); text = text!=null? text : (inp?inp.value:''); if(!text.trim()) return;
+  // vague on purpose ("stop the bleeding"): ask which way, like an instructor would
+  const it0=toks(text), vg=VAGUE.find(v=>v.t.every(w=>it0.includes(w)) && it0.length<=v.t.length+1 && !it0.some(w=>['assess','confirm','reassess'].includes(w)));
+  if(vg){ S.typeMsg='How? Pick one:'; S.typeAmb=vg.ids; S.typeText=text; simRender(); return; }
   const r=parseAction(text);
-  const say=m=>{ S.typeMsg=m; simRender(); };
-  if(!r.length){ say(`Didn't understand "${text}". Try other words, e.g. "apply tourniquet", "blood sweep", "assess airway".`); return; }
-  if(r[1] && r[1].score>=r[0].score-0.6 && r[1].id!==r[0].id){ S.typeMsg=null; S.typeAmb=[r[0].id,r[1].id].concat(r[2]&&r[2].score>=r[0].score-0.6?[r[2].id]:[]); S.typeText=text; simRender(); return; }
+  if(!r.length){ S.typeAmb=null; S.typeMsg=`Didn't understand "${text}". Try other words, e.g. "apply tourniquet", "blood sweep", "assess airway".`; S.typeText=text; simRender(); return; }
+  const top=r[0], close=r.filter(x=>x.full===top.full && x.score>=top.score-(top.full?0.9:2)).slice(0,3);
+  // nothing fully matched, or two actions match equally well: offer the best guesses instead of refusing
+  if(!top.full || close.length>1){ S.typeMsg=null; S.typeAmb=(top.full?close:r.slice(0,3)).map(x=>x.id); S.typeText=text; simRender(); return; }
   S.typeMsg=null; S.typeAmb=null; S.typeText='';
-  const id=r[0].id; HARD_DRUG=null;
-  if(id==='meds'){ const tt=normText(text); for(const [d,ws] of Object.entries(DRUGWORDS)) if(ws.split('|').some(w=>tt.includes(' '+w+' '))){ HARD_DRUG=d; break; } }
+  const id=top.id; HARD_DRUG=null;
+  if(id==='meds'){ const it=toks(text); outer: for(const lvl of [0,1]) for(const [d,ws] of Object.entries(DRUGWORDS)) for(const w of ws.split('|')){ const wt=toks(w); if(wt.length && wt.every(x=>it.some(y=>{ const m=tokMatch(y,x); return m>=0 && m<=lvl; }))){ HARD_DRUG=d; break outer; } } }
   S.lastTyped=`"${text}" → ${actLabel(ACT[id],S).replace(/…$/,'')}`;
   simDo(id);
 }
 function typeBox(S){
   return `<div class="typebox"><div class="muted" style="font-size:12.5px;margin-bottom:6px">Type what you do, then press Enter. Details (which limb, which drug…) are asked after.</div>
    <form onsubmit="typeGo();return false" class="row" style="gap:6px;flex-wrap:nowrap"><input id="typeact" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. apply tourniquet" value="${esc(S.typeText||'')}" style="flex:1;min-width:0"><button class="btn pri">Do it</button></form>
-   ${S.typeAmb?`<div style="margin-top:8px"><div class="muted" style="font-size:12.5px">Did you mean:</div>${S.typeAmb.map(i=>`<button class="ab" onclick="SIM.typeAmb=null;SIM.typeText='';SIM.lastTyped=null;HARD_DRUG=null;simDo('${i}')">${esc(actLabel(ACT[i],S))}</button>`).join('')}</div>`:''}
-   ${S.typeMsg?`<div class="fbbox" style="margin-top:8px">${esc(S.typeMsg)}</div>`:''}
+   ${S.typeAmb?`<div style="margin-top:8px"><div class="muted" style="font-size:12.5px">${S.typeMsg||'Did you mean:'}</div>${S.typeAmb.map(i=>`<button class="ab" onclick="SIM.typeAmb=null;SIM.typeMsg=null;SIM.typeText='';SIM.lastTyped=null;HARD_DRUG=null;simDo('${i}')">${esc(actLabel(ACT[i],S))}</button>`).join('')}</div>`:''}
+   ${S.typeMsg&&!S.typeAmb?`<div class="fbbox" style="margin-top:8px">${esc(S.typeMsg)}</div>`:''}
    ${S.lastTyped?`<div class="muted" style="font-size:12px;margin-top:8px">Last: ${esc(S.lastTyped)}</div>`:''}</div>`;
 }
 
