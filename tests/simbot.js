@@ -20,9 +20,9 @@ window.botArgs = function (S, act, key) {
     case 'ndc': return { side: sc.side || 'L', needle: 'ok', site: st.ndc.length ? (st.ndc[0] === 'aal5' ? 'mcl2' : 'aal5') : 'aal5', hold: 'ok' };
     case 'meds': {
       if (key === 'c.13') return { drug: 'txa', dose: '2 g', route: 'Slow IV/IO push' };
-      if (key === 'c.15') return { drug: 'calcium', dose: '1 g', route: 'IV/IO' };
+      if (key === 'c.15') return { drug: 'calcium', dose: '1 g (10% calcium chloride, 10 mL)', route: 'Slow IV/IO push' };
       if (key === 'ab.1' || key === 'h2.7') return canPO(sc) ? { drug: 'cefadroxil', dose: '1 g', route: 'PO' } : { drug: 'ceftriaxone', dose: '2 g', route: 'IV/IO' };
-      if (key === 'p.3') return sc.missionCapable ? { drug: 'cwmp', dose: 'One pack', route: 'PO' } : { drug: 'ketamine', dose: 'Per protocol', route: 'IV/IO' };
+      if (key === 'p.3') return sc.missionCapable ? { drug: 'cwmp', dose: 'One pack', route: 'PO' } : { drug: 'ketamine', dose: '25 mg', route: 'IV/IO over 1 minute' };
       if (key === 'h.16' || key === 'h.17') return { drug: 'hts', dose: '250 mL of 3%', route: 'IV/IO over at least 10 minutes' };
       if (key === 'h.12') return { drug: 'plasma', dose: '1 unit', route: 'IV/IO' };
       throw new Error('bot: no med answer for ' + key);
@@ -43,7 +43,7 @@ window.runBot = function (mode, only) {
   const results = {};
   for (const sc of SCEN) {
     if (only && sc.id !== only) continue;
-    simStart(sc.id, mode);
+    simStart(sc.id, mode); SIM.tech = false;
     let n = 0, last = null, rep = 0;
     while (n++ < 300 && !SIM.ended) {
       const h = simHint(SIM); if (!h.act) break;

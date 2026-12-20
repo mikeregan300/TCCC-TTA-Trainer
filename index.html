@@ -133,6 +133,28 @@ main.wide{max-width:1420px}
 .acts .ab{display:block;width:100%;text-align:left;background:var(--panel2);border:0;border-top:1px solid var(--line);color:var(--text);padding:7px 10px;font-size:13.5px}
 .acts .ab:hover{background:#323a3f}.acts .ab.hint{box-shadow:inset 4px 0 0 var(--accent);background:#2c3b24}
 .hintbox{background:#24361d;border:1px solid var(--accent);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:14px}
+.log .cas{color:#b9d7ff}
+#modal .ab{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:8px 10px;font-size:13.5px;margin:4px 0;cursor:pointer}
+#modal .ab:hover{border-color:var(--accent)}
+#modal .btn:disabled{opacity:.4;cursor:not-allowed}
+ol.howto{margin:6px 0;padding-left:22px}ol.howto li{margin:4px 0}ol.howto.pickd li button{border-color:var(--accent)}
+.howpool{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+.typebox{padding:10px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.typebox input{background:#0d1012;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font:inherit;font-size:15px}
+.typebox .ab{border:1px solid var(--line);border-radius:6px;margin:4px 0}
+.dcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.dcard{border:3px solid var(--dc);border-radius:16px;overflow:hidden;background:#fbfbfa;color:#1d1d1d}
+.dch{background:var(--dc);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+.dcn{font-size:21px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}.dcc{font-size:12.5px;opacity:.95}
+.dcb{font-size:11.5px;text-align:right;max-width:45%;opacity:.95}
+.dcbody{padding:10px 12px;font-size:13px}.dcu{margin-bottom:8px;font-weight:600}
+.dcr{display:grid;grid-template-columns:118px 1fr;gap:6px;margin:4px 0}
+.dcl{background:var(--dc);color:#fff;font-weight:700;font-size:11.5px;text-transform:uppercase;padding:5px 7px;border-radius:6px}
+.dcv{background:#eeeeec;padding:5px 8px;border-radius:6px}
+.dco{margin-top:7px}.dco b{color:var(--dc);filter:brightness(.8)}
+.dcflag{margin-top:8px;font-size:12px;font-weight:700;color:#8a2b2b}
+.dcgrid.hide .dcr.dz .dcv{filter:blur(6px);cursor:pointer}.dcgrid.hide .dcr.dz.rev .dcv{filter:none}
+@media(max-width:700px){.dcgrid{grid-template-columns:1fr}.dcr{grid-template-columns:92px 1fr}}
 .fbbox{border-radius:var(--r);padding:9px 12px;margin-bottom:10px;font-size:14px;background:#33201f;border:1px solid var(--bad)}
 .fbbox.good{background:#1d2f23;border-color:var(--good)}
 .wl{font-size:13px}.wl div{padding:4px 0;border-bottom:1px solid var(--line)}
@@ -609,7 +631,7 @@ function quiz(cat){
       const ok=b.dataset.ok==='1';
       btns.forEach(x=>{ x.disabled=true; if(x.dataset.ok==='1') x.classList.add('ok'); });
       if(ok) right++; else { b.classList.add('no'); wrong.push(q); miss('q:'+q.q); }
-      $('#fb').innerHTML = `<div class="why ${ok?'good':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> From the sheet: ${esc(q.why)}</div>
+      $('#fb').innerHTML = `<div class="why ${ok?'good':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> ${q.src||'From the sheet'}: ${esc(q.why)}</div>
         <div style="margin-top:14px"><button class="btn pri" id="nx">${i+1<qs.length?'Next →':'See results'}</button></div>`;
       $('#nx').onclick=()=>{ i++; show(); }; $('#nx').focus();
     };
@@ -1225,7 +1247,7 @@ function simNew(sc, mode){
   const st = {phase: sc.fire?'CUF':'TFC', tqs:[], w:{}, lost:0, units:0, plasma:0, reassessUnits:0, iv:false, allergies:false, avpuDoc:false,
     medsGiven:0, ketamine:false, benzo:false, txa:false, abx:false, hts:[], o2:false, bp:false, pulseOx:false, capnoOn:false, armorOpen:false,
     sealed:{}, sealsAll:false, burped:false, tensionActive:false, tensionStart:0, tensionResolved:false, ndc:[], ndcFailed:false,
-    seen:{vitals:false}, neuro:[], tfcStart:0, herniating:!!sc.herniation, swept:new Set(), stagesSeen:new Set(), seqNotes:[], traps:[], actions:0, splinted:false, jPacked:false, did:[] };
+    seen:{vitals:false}, neuro:[], tfcStart:0, herniating:!!sc.herniation, swept:new Set(), stagesSeen:new Set(), seqNotes:[], traps:[], actions:0, splinted:false, jPacked:false, did:[], tech:{} };
   sc.wounds.forEach(w=>st.w[w.id]={revealed:w.find==='visible', packed:false, sealed:false, dressed:false, gauze:false, converted:false, jtq:false});
   if(sc.existingTQ) st.tqs.push({limb:sc.existingTQ.limb, type:'cuf', t:-sc.existingTQ.agoMin*60, active:true, eff:true, marked:false});
   SIM = {sc, mode, st, t:0, real:0, cred:new Set(), failed:{}, log:[], events:[], dead:null, ended:false, fb:null};
@@ -1242,7 +1264,7 @@ function simSay(text, cls){ const S=SIM; S.log.push({t:S.t, text, cls:cls||''});
 function cr(...keys){ const S=SIM; keys.forEach(k=>{ if(!S.failed[k]) S.cred.add(k); }); }
 function fail(key, why){ const S=SIM; if(!S.failed[key]) S.failed[key]=why; S.cred.delete(key); simFb(why,false); }
 function trap(why){ SIM.st.traps.push(why); simFb(why,false); }
-function simFb(msg, good){ const S=SIM; if(S.mode==='test') return; S.fb={msg, good}; if(!good) simSay('⚠ '+msg,'bad'); }
+function simFb(msg, good){ const S=SIM; if(isTest(S)) return; S.fb={msg, good}; if(!good) simSay('⚠ '+msg,'bad'); }
 function reveal(pred){ const S=SIM; const out=[]; S.sc.wounds.forEach(w=>{ const ws=S.st.w[w.id]; if(!ws.revealed && pred(w)){ ws.revealed=true; out.push(w); } }); out.forEach(w=>simSay('Found: '+w.name+'.','warn')); return out; }
 
 /* ---------- time ---------- */
@@ -1262,7 +1284,7 @@ function advance(sec){
     } else if(S.mode==='walk'){ S.st.lost=Math.min(S.st.lost, 3.6 - S.sc.shock0 + S.st.units + S.st.plasma*0.4); }
   }
   // neuro reminder (non-test)
-  if(S.st.phase==='TFC' && S.mode!=='test' && !S.sc.arrest){
+  if(S.st.phase==='TFC' && !isTest(S) && !S.sc.arrest){
     const last = S.st.neuro.length? S.st.neuro[S.st.neuro.length-1] : S.st.tfcStart;
     if(S.t-last > 600 && !S.st.neuroNag){ S.st.neuroNag=true; simSay('⏰ Over 10 minutes since the last neuro check. The sheet says every 5 to 10 minutes.','warn'); }
   }
@@ -1294,24 +1316,37 @@ const revealedW = (S,f)=>S.sc.wounds.filter(w=>S.st.w[w.id].revealed && (!f||f(w
 /* ---------- medications ---------- */
 const DRUGS = {
  txa:{n:'TXA (tranexamic acid)', doses:['1 g','2 g'], routes:['Slow IV/IO push','IM','PO']},
- calcium:{n:'Calcium', doses:['1 g','2 g'], routes:['IV/IO']},
+ calcium:{n:'Calcium', doses:['1 g (10% calcium chloride, 10 mL)','3 g (10% calcium gluconate, 30 mL)','2 g (10% calcium chloride, 20 mL)'], routes:['Slow IV/IO push','IM']},
  cefadroxil:{n:'Cefadroxil', doses:['500 mg','1 g'], routes:['PO']},
  cephalexin:{n:'Cephalexin', doses:['500 mg','1 g'], routes:['PO']},
  ceftriaxone:{n:'Ceftriaxone', doses:['1 g','2 g'], routes:['IV/IO','IM','PO']},
+ moxifloxacin:{n:'Moxifloxacin', doses:['400 mg','800 mg'], routes:['PO']},
+ ertapenem:{n:'Ertapenem', doses:['1 g','2 g'], routes:['IV/IO','IM']},
  cwmp:{n:'CWMP (Combat Wound Medication Pack)', doses:['One pack'], routes:['PO']},
- ketamine:{n:'Ketamine', doses:['Per protocol'], routes:['IV/IO','IM/IN']},
- esketamine:{n:'Esketamine', doses:['Per protocol'], routes:['IN']},
+ acetaminophen:{n:'Acetaminophen', doses:['500 mg','1000 mg','1300 mg','2000 mg'], routes:['PO']},
+ meloxicam:{n:'Meloxicam', doses:['7.5 mg','15 mg','30 mg'], routes:['PO']},
+ suzetrigine:{n:'Suzetrigine', doses:['50 mg','100 mg (2 × 50 mg)','200 mg'], routes:['PO']},
+ ketamine:{n:'Ketamine', doses:['25 mg','50 mg','100 mg'], routes:['IV/IO over 1 minute','IN','IM']},
+ esketamine:{n:'Esketamine', doses:['14 mg','28 mg','56 mg'], routes:['IN','IM','IV/IO']},
+ ondansetron:{n:'Ondansetron', doses:['4 mg','8 mg','16 mg'], routes:['Translingual (ODT)','IV/IO slow push','IM','PO tablet']},
  midazolam:{n:'Midazolam (benzodiazepine)', doses:['Per protocol'], routes:['IV/IO','IM']},
  hts:{n:'Hypertonic saline', doses:['250 mL of 3%','250 mL of 5%','30 mL of 23.4%','250 mL of 23.4%','30 mL of 3%'], routes:['IV/IO over at least 10 minutes','IV/IO push']},
- plasma:{n:'Plasma', doses:['1 unit','2 units'], routes:['IV/IO']}
+ plasma:{n:'Plasma', doses:['1 unit','2 units'], routes:['IV/IO']},
+ epinephrine:{n:'Epinephrine', doses:['0.3 mg (0.3 mL of 1:1000)','1 mg'], routes:['IM','Subcutaneous','IV/IO push']},
+ diphenhydramine:{n:'Diphenhydramine', doses:['25 mg','50 mg'], routes:['IM','IV/IO']},
+ methylpred:{n:'Methylprednisolone', doses:['10–40 mg','125 mg'], routes:['IV/IO']}
 };
 function medForm(){
+  const showCard = SIM && !isTest(SIM);
   modal(`<h3 style="margin-top:0">Give medication</h3><div class="fm">
     <div class="fl">Drug</div><select id="mdrug" style="width:100%">${Object.entries(DRUGS).map(([k,d])=>`<option value="${k}">${d.n}</option>`).join('')}</select>
     <div class="fl">Dose</div><select id="mdose" style="width:100%"></select>
     <div class="fl">Route</div><select id="mroute" style="width:100%"></select></div>
+    ${showCard?`<details id="mcardw" style="margin-top:10px"><summary class="muted" style="cursor:pointer">📇 Drug card</summary><div id="mcard" style="margin-top:6px"></div></details>`:''}
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="fok">Give</button></div>`);
-  const fill=()=>{ const d=DRUGS[$('#mdrug').value]; $('#mdose').innerHTML=d.doses.map(x=>`<option>${x}</option>`).join(''); $('#mroute').innerHTML=d.routes.map(x=>`<option>${x}</option>`).join(''); };
+  const fill=()=>{ const k=$('#mdrug').value, d=DRUGS[k]; $('#mdose').innerHTML=d.doses.map(x=>`<option>${x}</option>`).join(''); $('#mroute').innerHTML=d.routes.map(x=>`<option>${x}</option>`).join('');
+    if($('#mcard')) $('#mcard').innerHTML = DCARD[k]? cardHtml(DCARD[k]) : '<div class="muted">No drug card for this one (it is on your checklist only).</div>'; };
+  if(HARD_DRUG && DRUGS[HARD_DRUG]){ $('#mdrug').value=HARD_DRUG; } HARD_DRUG=null;
   $('#mdrug').onchange=fill; fill();
   $('#fok').onclick=()=>{ const a={drug:$('#mdrug').value, dose:$('#mdose').value, route:$('#mroute').value}; closeModal(); simDo('meds',a); };
 }
@@ -1329,7 +1364,10 @@ function giveMed(S,{drug,dose,route}){
     else fail('c.13','Wrong TXA dose/route. It is 2 g slow IV/IO push.');
   } else if(drug==='calcium'){
     if(st.units<1){ fail('c.15','Calcium is given AFTER the first transfused blood product.'); return; }
-    if(dose==='1 g') { cr('c.15'); simFb('1 g calcium after the first blood product. Correct.',true); } else fail('c.15','Calcium dose is 1 g.');
+    if(route!=='Slow IV/IO push'){ fail('c.15','Calcium goes SLOW IV/IO push (drug card).'); return; }
+    if(dose.startsWith('1 g')) { cr('c.15'); simFb('1 g calcium (10% calcium chloride, 10 mL) slow IV/IO push after the first blood product. Correct.',true); }
+    else if(dose.startsWith('3 g')) { cr('c.15'); simFb('3 g of 10% calcium gluconate (30 mL) slow push is the drug card\'s other option. Correct. (Your checklist line says "1 g calcium", the chloride dose.)',true); }
+    else fail('c.15','Calcium: 1 g of 10% calcium chloride (10 mL), or 3 g of 10% calcium gluconate (30 mL), slow IV/IO push.');
   } else if(['cefadroxil','cephalexin','ceftriaxone'].includes(drug)){
     if(!openWound(sc)){ trap('No open combat wound: antibiotics not indicated (and never for burns alone).'); return; }
     const po = canPO(sc);
@@ -1342,6 +1380,23 @@ function giveMed(S,{drug,dose,route}){
     else if(!po && goodIV){ cr('ab.1'); simFb('Casualty cannot take PO (shock/unconscious): Ceftriaxone 2 g IV/IO/IM. Correct.',true); }
     else if(po) fail('ab.1','Casualty CAN take PO meds. The sheet calls for Cefadroxil 1 g PO (preferred) or Cephalexin 500 mg PO every 6 h.');
     else fail('ab.1','Casualty CANNOT take PO (shock/unconscious). The sheet calls for Ceftriaxone 2 g IV/IO/IM.');
+  } else if(drug==='moxifloxacin'||drug==='ertapenem'){
+    if(!openWound(sc)){ trap('No open combat wound: antibiotics not indicated.'); return; }
+    const want = canPO(sc)? 'Cefadroxil 1 g PO (preferred) or Cephalexin 500 mg PO' : 'Ceftriaxone 2 g IV/IO/IM';
+    const okDose = drug==='moxifloxacin'? (dose==='400 mg' && canPO(sc)) : (dose==='1 g' && !canPO(sc));
+    trap(`${d.n} ${okDose?'is a correct drug-card choice':'is not right here'}, but your TTA checklist names ${want}. Give the checklist drug on the lane.`);
+  } else if(['acetaminophen','meloxicam','suzetrigine'].includes(drug)){
+    if(!sc.pain){ trap('Analgesia not indicated for this casualty.'); return; }
+    if(!(sc.missionCapable && canPO(sc))){ fail('p.3',`${d.n} (a CWMP-type pill) is only for a mission-capable casualty who can take PO. This casualty needs ketamine/esketamine.`); return; }
+    const okDose = {acetaminophen:['1000 mg','1300 mg'], meloxicam:['15 mg'], suzetrigine:['100 mg (2 × 50 mg)']}[drug].includes(dose);
+    cr('p.3'); if(okDose) simFb(`${d.n} ${dose} PO for a mission-capable casualty. Correct (it is part of the CWMP).`,true); else trap(`${d.n} dose is wrong. Drug card: ${({acetaminophen:'1000–1300 mg PO every 8 hours',meloxicam:'15 mg PO every 24 hours',suzetrigine:'100 mg PO once, then 50 mg every 12 hours'})[drug]}.`);
+  } else if(drug==='ondansetron'){
+    if(route==='PO tablet'){ trap('Ondansetron: do NOT use the PO pill. Use the oral dissolving tablet (translingual), or IV/IO/IM.'); return; }
+    if(/IV|IO/.test(route) && !st.iv){ simSay('No IV/IO access.','warn'); return false; }
+    if(dose==='16 mg') trap('Ondansetron: 4 mg, may repeat after 15 min; no more than 8 mg per 8 hours.');
+    else simFb(st.ketamine?'Ondansetron 4 mg for nausea with pain medication. Fine (not a checklist line).':'Ondansetron given. It is for nausea/vomiting with pain medication (not a checklist line).',true);
+  } else if(['epinephrine','diphenhydramine','methylpred'].includes(drug)){
+    trap(`${d.n} is for anaphylaxis / allergic reactions${drug==='methylpred'?' to a blood transfusion (after epinephrine and diphenhydramine)':''}. This casualty has no allergic reaction.`);
   } else if(drug==='cwmp'){
     if(!sc.pain){ trap('Analgesia not indicated for this casualty.'); return; }
     if(sc.missionCapable && canPO(sc)){ cr('p.3'); simFb('Mission capable and able to take PO: CWMP. Correct.',true); }
@@ -1349,9 +1404,11 @@ function giveMed(S,{drug,dose,route}){
   } else if(drug==='ketamine'||drug==='esketamine'){
     if(!sc.pain){ trap('Analgesia not indicated (casualty unresponsive).'); return; }
     if(sc.missionCapable){ fail('p.3','Casualty is mission capable and can take PO. Use CWMP, not ketamine.'); return; }
+    const kOk = drug==='ketamine'? ({'IM':'100 mg','IN':'50 mg','IV/IO over 1 minute':'25 mg'})[route]===dose : (route==='IN' && (dose==='14 mg'||dose==='28 mg'));
+    if(!kOk) trap(drug==='ketamine'?'Ketamine dose doesn\'t match the route. Drug card: 100 mg IM, 50 mg IN, or 25 mg IV/IO over 1 minute (each may repeat every 30 min).':'Esketamine: 14 mg or 28 mg, intranasal (IN) only.');
     if(!st.avpuDoc) fail('p.1','Mental status (AVPU) was not documented before ketamine.');
     cr('p.3'); st.ketamine=true; if(st.benzo) fail('p.5','Ketamine co-administered with a benzodiazepine.');
-    simFb(d.n+' for a non-mission-capable casualty. Disarm him and monitor ABC, mentation and pain response.',true);
+    if(kOk) simFb(`${d.n} ${dose} ${route} for a non-mission-capable casualty. Disarm him and monitor ABC, mentation and pain response.`,true);
   } else if(drug==='midazolam'){
     st.benzo=true;
     if(st.ketamine) fail('p.5','Benzodiazepine co-administered with ketamine/esketamine.');
@@ -1402,7 +1459,7 @@ const ACTS = [
     simSay(`Packed ${w.name.split(',')[0]} with Combat Gauze, held pressure ${a.p} min${w.junctional?'':', applied a pressure bandage'}.`,'act');
     if(w.tq){ simSay('This bleeding is on a limb that will take a tourniquet. Packing alone is not holding it.','warn'); return; }
     if(+a.p!==3){ fail(w.junctional?'m.5':'m.4','Hold pressure for 3 minutes after packing.'); }
-    ws.packed=true; if(w.junctional){ S.st.jPacked=true; simSay(SIM.mode==='test'?'Bleeding slowed but not stopped.':'Bleeding slowed. A junctional tourniquet goes on next, without delay.','act'); if(S.st.w[w.id].jtq) cr('m.5'); }
+    ws.packed=true; if(w.junctional){ S.st.jPacked=true; simSay(isTest(SIM)?'Bleeding slowed but not stopped.':'Bleeding slowed. A junctional tourniquet goes on next, without delay.','act'); if(S.st.w[w.id].jtq) cr('m.5'); }
     else if(+a.p===3) cr('m.4');
  }},
  {id:'jtq', g:'M — Massive hemorrhage', l:'Apply junctional tourniquet', c:60, k:['m.5'], run(S){ const w=revealedW(S,w=>w.junctional)[0]; if(!w){ simSay('No junctional wound found (yet).','act'); return; } S.st.w[w.id].jtq=true; simSay('Junctional tourniquet applied over the groin wound.','act'); if(S.st.w[w.id].packed) cr('m.5'); else fail('m.5','Pack and dress the junctional wound with hemostatic dressing before (with) the junctional TQ.'); }},
@@ -1550,7 +1607,7 @@ function tqRun(S,a){
   } else {
     if(a.place==='hasty'){ if(appl('m.2',S)) fail('m.2','In Tactical Field Care a deliberate tourniquet goes directly on skin, 2–3 inches above the bleeding site.'); else simFb('In TFC, deliberate tourniquets go on skin 2–3 inches above the wound.',false); }
     if(a.place==='skin' && !onLimb.length) cr('m.2');
-    if(a.place==='skin' && onLimb.some(q=>q.type==='cuf')) simSay(SIM.mode==='test'?'Second tourniquet is on.':'Now the over-the-uniform tourniquet can be loosened.','info');
+    if(a.place==='skin' && onLimb.some(q=>q.type==='cuf')) simSay(isTest(SIM)?'Second tourniquet is on.':'Now the over-the-uniform tourniquet can be loosened.','info');
     if((a.place==='side'||a.place==='skin') && onLimb.length && sc.tqFails && !wasCtl && woundControlled(S,w)){ cr('m.3','c.7','c.19'); if(appl('m.2',S)&&!S.failed['m.2']) cr('m.2'); }
   }
   const ok = woundControlled(S,w);
@@ -1576,8 +1633,11 @@ function ndcRun(S,a){
 function simDo(id, args){
   const S=SIM; if(!S||S.ended) return; const a=ACT[id]; S.fb=null;
   // phase gate
-  if(S.st.phase==='CUF' && a.g!=='Care Under Fire' && a.also!=='Care Under Fire'){ simSay(S.mode==='test'?`You can't do that while you're under effective fire.`:`You're still under effective fire. Only Care Under Fire actions now (${a.l.replace('…','')} has to wait).`,'warn'); S.st.seqNotes.push('Tried "'+a.l.replace('…','')+'" while still under fire.'); return simRender(); }
+  if(S.st.phase==='CUF' && a.g!=='Care Under Fire' && a.also!=='Care Under Fire'){ simSay(isTest(S)?`You can't do that while you're under effective fire.`:`You're still under effective fire. Only Care Under Fire actions now (${a.l.replace('…','')} has to wait).`,'warn'); S.st.seqNotes.push('Tried "'+a.l.replace('…','')+'" while still under fire.'); return simRender(); }
   if(S.st.phase==='TFC' && a.g==='Care Under Fire' && id!=='tq'){ simSay('You are already in Tactical Field Care.','act'); return simRender(); }
+  // technique steps (first time each procedure is done in a run)
+  const H=HOWTO[id];
+  if(S.tech && H && !S.st.tech[id] && !args && (!H.pre || H.pre(S)) && !(a.form && a.form(S)===null)){ return techModal(id, ()=>simDo(id)); }
   // form?
   if(a.custom && !args){ return a.custom(); }
   if(a.form && !args){ const f=a.form(S); if(f===null){ simSay(`Nothing to do for "${a.l.replace('…','')}" (no matching wound found yet).`,'act'); return simRender(); } return simForm(a.l.replace('…',''), f, out=>simDo(id,out)); }
@@ -1595,6 +1655,7 @@ function simDo(id, args){
   const r = a.run(S, args||{});
   if(r===false) return simRender();
   S.st.did.push({id, a:args||{}, t:before});
+  casResp(S, id, args);
   S.st.actions++;
   advance(a.c);
   if(S.dead){ simEnd(); return; }
@@ -1675,9 +1736,9 @@ function simEnd(){
   const rows = ITEMS.map(it=>{ const ap=appl(it.key,S); const st = !ap?'na': S.failed[it.key]?'x': S.cred.has(it.key)?'y':'n'; return {it, st, why:S.failed[it.key]}; });
   const app = rows.filter(r=>r.st!=='na'), done=app.filter(r=>r.st==='y').length;
   const critMiss = rows.filter(r=>r.it.c && (r.st==='n'||r.st==='x'));
-  const overtime = S.mode==='test' && S.real>30*60;
+  const overtime = isTest(S) && S.real>30*60;
   const go = !critMiss.length && !S.dead && !overtime;
-  const rec={t:Date.now(), id:S.sc.id, title:S.sc.title, mode:S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test', go, done, total:app.length, critMiss:critMiss.length, real:S.real, scen:S.t};
+  const rec={t:Date.now(), id:S.sc.id, title:S.sc.title, mode:MODENAME[S.mode], go, done, total:app.length, critMiss:critMiss.length, real:S.real, scen:S.t};
   DB.sims=(DB.sims||[]); DB.sims.push(rec); critMiss.forEach(r=>miss('sim:'+r.it.key)); save();
   record('sim:'+S.sc.id+':'+S.mode, done/app.length, 'Sim: '+S.sc.title+' ('+rec.mode+')');
   const mark = st=>st==='y'?'<span class="tri y">✓</span>':st==='na'?'<span class="tri na">N/A</span>':st==='x'?'<span class="tri" style="background:#3d2221;border-color:var(--bad);color:var(--bad)">✗</span>':'<span class="tri" style="border-color:var(--bad);color:var(--bad)">—</span>';
@@ -1691,6 +1752,8 @@ function simEnd(){
    </div>
    ${critMiss.length?`<h2 class="crit">Critical items missed (${critMiss.length})</h2>${critMiss.map(r=>`<div class="item" style="border:1px solid var(--line);border-radius:6px;margin-bottom:5px"><span class="slot"><span class="cbadge">C</span></span><div class="txt">${md(r.it.text)}${r.why?`<div style="color:#ff8a80;font-size:13px;margin-top:3px">${esc(r.why)}</div>`:''}<div class="muted" style="font-size:12px">${esc(r.it.sec.title)}</div></div></div>`).join('')}`:''}
    ${S.st.seqNotes.length||S.st.traps.length?`<h2>Sequence & judgment notes</h2><div class="card">${S.st.seqNotes.concat(S.st.traps).map(n=>`<div style="padding:4px 0">• ${esc(n)}</div>`).join('')}</div>`:''}
+   ${(()=>{ const tk=Object.entries(S.st.tech).filter(([k,v])=>'ok' in v); if(!tk.length) return '';
+     return `<h2>Technique (step order)</h2><div class="card">${tk.map(([k,v])=>`<div style="padding:4px 0">${v.ok?'<span style="color:var(--good)">✓</span>':'<span style="color:var(--bad)">✗</span>'} ${esc(HOWTO[k].t)}${v.ok?'':`<ol class="howto" style="margin:4px 0 6px;font-size:13.5px">${HOWTO[k].s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}</div>`).join('')}<div class="muted" style="font-size:12px;margin-top:4px">Not part of the GO / NO-GO grade.</div></div>`; })()}
    <h2>Full checklist</h2><p class="muted">✓ done · ✗ done wrong · — not done · N/A doesn't apply to this scenario</p>
    <div class="gs">${CHECKLIST.map(s=>{ const rs=rows.filter(r=>r.it.sec===s); return `<div class="sec"><div class="hd">${s.letter?`<span class="letter ${s.letter.toLowerCase()}">${s.letter}</span>`:''}${s.title}<span class="pg">page ${s.page}</span></div>${rs.map(r=>`<div class="item ${r.it.banner?'banner':''}" style="${r.st==='na'?'opacity:.45':''}">${mark(r.st)}<span class="slot">${r.it.c?'<span class="cbadge">C</span>':''}</span><div class="txt">${md(r.it.text)}${r.why?`<div style="color:#ff8a80;font-size:13px;margin-top:3px">${esc(r.why)}</div>`:''}</div></div>`).join('')}</div>`; }).join('')}</div>`);
 }
@@ -1698,30 +1761,32 @@ function simEnd(){
 /* ---------- UI ---------- */
 function simMenu(){
   SIM=null;
-  const best=id=>{ const r=(DB.sims||[]).filter(x=>x.id===id); if(!r.length) return 'Not tried yet'; const g=r.filter(x=>x.go&&x.mode==='Test').length; return `${r.length} run${r.length>1?'s':''} · ${g} GO in Test mode`; };
+  const best=id=>{ const r=(DB.sims||[]).filter(x=>x.id===id); if(!r.length) return 'Not tried yet'; const g=r.filter(x=>x.go&&/^Test/.test(x.mode)).length; return `${r.length} run${r.length>1?'s':''} · ${g} GO in Test mode`; };
   setMain(`<h1>Scenario Simulator</h1>
    <p class="sub">Work a casualty from Care Under Fire to evacuation. Every action is graded against your checklist, and lines that don't apply to a scenario are marked N/A.</p>
    <div class="panel"><h4>Mode</h4><div class="row">
      <label class="r" style="flex:1"><input type="radio" name="mode" value="walk" checked> <b>Walkthrough</b>: highlights the next checklist line and the action that does it. No clock, casualty can't die.</label>
-     <label class="r" style="flex:1"><input type="radio" name="mode" value="practice"> <b>Practice</b>: immediate feedback on mistakes, Hint button, casualty can die, clock counts up.</label>
-     <label class="r" style="flex:1"><input type="radio" name="mode" value="test"> <b>Test</b>: like the real lane. 30:00 countdown, no feedback until the grade sheet.</label></div></div>
+     <label class="r" style="flex:1"><input type="radio" name="mode" value="practice"> <b>Practice</b>: the same menu as Test (grouped, not in MARCH order), but with immediate feedback and a Hint button. Casualty can die.</label>
+     <label class="r" style="flex:1"><input type="radio" name="mode" value="test"> <b>Test</b>: like the real lane. 30:00 countdown, no feedback until the grade sheet.</label>
+     <label class="r" style="flex:1"><input type="radio" name="mode" value="hard"> <b>Test (Hard)</b>: like Test, but there are no action buttons. You type what you do.</label></div>
+     <label style="display:block;margin-top:10px"><input type="checkbox" id="techOn" ${DB.techOn===false?'':'checked'} onchange="DB.techOn=this.checked;save()"> <b>Technique steps</b>: the first time you do a procedure (tourniquet, packing, chest seal, NDC, NPA…), Walkthrough shows how, step by step. Practice and Test have you put the steps in order.</label></div>
    <div class="row" style="margin:6px 0 14px"><button class="btn pri" onclick="simStart(pick(SCEN).id)">▶ Random scenario</button></div>
    <div class="grid">${SCEN.map(s=>`<div class="card click" onclick="simStart('${s.id}')"><div class="t">${esc(s.title)}</div><div class="d">${esc(s.covers)}</div><div class="s">${best(s.id)}</div></div>`).join('')}</div>
-   <div class="note" style="margin-top:18px">Tips: actions are grouped by MARCH PAWS on the right. Actions ending in "…" ask you for details (which limb, which drug and dose, which site). Each action takes scenario time, so the casualty keeps bleeding while you work. Neuro checks are due every 5–10 minutes.</div>`);
+   <div class="note" style="margin-top:18px">Tips: Walkthrough groups actions by MARCH PAWS; Practice and Test group them by type, A–Z, so you have to know the order. Actions ending in "…" ask you for details (which limb, which drug and dose, which site). Each action takes scenario time, so the casualty keeps bleeding while you work. Neuro checks are due every 5–10 minutes.</div>`);
   document.querySelectorAll('.panel label.r').forEach(l=>l.style.margin='0');
 }
 function simStart(id, mode){
   mode = mode || (document.querySelector('input[name=mode]:checked')||{}).value || 'walk';
   const sc = JSON.parse(JSON.stringify(SCEN.find(s=>s.id===id)));
-  simNew(sc, mode);
+  simNew(sc, mode); SIM.tech = DB.techOn!==false;
   $('#nav').innerHTML = VIEWS.map(([k,n])=>`<button class="${k==='sim'?'on':''}" onclick="simLeave('${k}')">${n}</button>`).join('');
-  simStopClock(); SIMCLOCK=setInterval(()=>{ if(!SIM||SIM.ended) return; SIM.real++; simClock(); if(SIM.mode==='test' && SIM.real===30*60) simSay('⏰ 30:00 is up.','bad'); },1000);
+  simStopClock(); SIMCLOCK=setInterval(()=>{ if(!SIM||SIM.ended) return; SIM.real++; simClock(); if(isTest(SIM) && SIM.real===30*60) simSay('⏰ 30:00 is up.','bad'); },1000);
   simRender(true);
 }
 function simLeave(k){ if(SIM && !SIM.ended && !confirm('Leave this scenario? It will not be graded.')) return; SIM=null; go(k); }
 function simStopClock(){ if(SIMCLOCK){ clearInterval(SIMCLOCK); SIMCLOCK=null; } }
 function simClock(){ const S=SIM; const c=$('#sclk'); if(!c) return;
-  if(S.mode==='test'){ const left=30*60-S.real; c.textContent=fmt(left); c.className='clk'+(left<=300?' low':''); } else c.textContent=S.mode==='walk'?'':fmt(S.real); }
+  if(isTest(S)){ const left=30*60-S.real; c.textContent=fmt(left); c.className='clk'+(left<=300?' low':''); } else c.textContent=S.mode==='walk'?'':fmt(S.real); }
 const LIMBNAME={RA:'right arm',LA:'left arm',RL:'right leg',LL:'left leg'};
 const NDCSITE={aal5:'5th ICS AAL',mcl2:'2nd ICS MCL',aal2:'2nd ICS AAL',mcl5:'5th ICS MCL',stern:'4th ICS by sternum'};
 const INTERV=new Set('tq pack jtq sitUp recov suction npa cric cspine seal burp ndc binder loosen tighten convert mark iv meds blood hypo wet warm o2 elevate headGauze shield dress coverBurn burnFluid splint biNDC litter pox'.split(' '));
@@ -1832,21 +1897,21 @@ function simRender(first){
     // actions that belong to two MARCH steps (e.g. shock assessment: M and C) are listed in both
     if(st.phase==='TFC' && a.also && a.id!=='tq' && a.also!=='Care Under Fire') add(a.also); });
   groups.sort((x,y)=>GORDER.indexOf(x.g)-GORDER.indexOf(y.g));
-  if(S.mode==='test'){ groups.length=0; groups.push(...testGroups()); }
-  const openG = hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage': (hint.act.also&&hint.it&&hint.act.also.startsWith(SEC_STAGE[hint.it.sec.id]+' '))? hint.act.also : hint.act.g) : null;
+  if(testUI(S)){ groups.length=0; groups.push(...testGroups()); }
+  const openG = hint&&hint.act&&testUI(S) ? (TEST_GROUPS.find(g=>g[1].split(' ').includes(hint.act.id))||[])[0] : hint&&hint.act ? ((st.phase==='TFC'&&hint.act.id==='tq')?'M — Massive hemorrhage': (hint.act.also&&hint.it&&hint.act.also.startsWith(SEC_STAGE[hint.it.sec.id]+' '))? hint.act.also : hint.act.g) : null;
   const prevOpen = new Set([...document.querySelectorAll('.acts details[open]')].map(d=>d.dataset.g));
   const logP = e=>`<p class="${e.cls}"><span class="ts">T+${tfmt(sc.ago*60+e.t)}</span>${esc(e.text)}</p>`;
   const logHtml = S.log.slice().reverse().map(logP).join('');
   const mtab = S.mtab||'acts';
   const bleeding = known.some(o=>!woundControlled(S,o.w)&&o.w.bleed!=='none'&&!o.w.burn);
   const hintHtml = hint?`<div class="hintbox">${hint.it?`<div class="muted" style="font-size:12px">NEXT ON THE CHECKLIST ${hint.it.c?'<span class="cbadge" style="width:16px;height:16px;font-size:10px">C</span>':''}</div><div>${md(hint.it.text)}</div>`:''}${hint.txt?`<div style="margin-top:4px">${esc(hint.txt)}</div>`:''}${hint.act?`<div style="margin-top:6px">→ <button class="btn small pri" onclick="simDo('${hint.act.id}')">${esc(hint.act.l)}</button></div>`:''}</div>`:'';
-  const fbHtml = S.fb&&S.mode!=='test'?`<div class="fbbox ${S.fb.good?'good':''}">${S.fb.good?'✓ ':'⚠ '}${esc(S.fb.msg)}</div>`:'';
+  const fbHtml = S.fb&&!isTest(S)?`<div class="fbbox ${S.fb.good?'good':''}">${S.fb.good?'✓ ':'⚠ '}${esc(S.fb.msg)}</div>`:'';
   const vitHtml = `${hr}${rad}${av}${sp}${rr}${bp}`;
   setMainKeepScroll(`
    <div class="simtop">
      <span class="phase ${st.phase==='CUF'?'cuf':'tfc'}">${st.phase==='CUF'?'CARE UNDER FIRE':'TACTICAL FIELD CARE'}</span>
-     <b class="title">${esc(sc.title)}</b><span class="pill">${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'}</span>
-     <span class="muted">${S.mode==='test'?'T+':'Since injury: '}<b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
+     <b class="title">${esc(sc.title)}</b><span class="pill">${MODENAME[S.mode]}</span>
+     <span class="muted">${isTest(S)?'T+':'Since injury: '}<b style="color:var(--text)">${tfmt(sinceInjury(S))}</b></span>
      <span class="clk" id="sclk"></span>
      <span style="margin-left:auto" class="row acts2">${S.mode==='practice'?`<button class="btn small" onclick="SIM.showHint=!SIM.showHint;simRender()">${S.showHint?'Hide hint':'Hint'}</button>`:''}
      <button class="btn small" onclick="simBriefModal()">Scenario</button>
@@ -1867,10 +1932,11 @@ function simRender(first){
     <div data-pane="acts" class="acts ${mtab==='acts'?'on':''}">
       <div class="mobonly">${hintHtml}${fbHtml}
         <div class="log recent">${S.log.slice(-2).reverse().map(logP).join('')}</div>
-        <div class="vmini" onclick="simTab('cas')">${vitHtml}</div></div>${groups.map(G=>`<details data-g="${esc(G.g)}" ${S.mode==='test'? (prevOpen.has(G.g)?'open':'') : ((first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':'')}><summary>${esc(G.g)}${S.mode==='test'?` <span class="muted" style="font-weight:400">(${G.a.length})</span>`:''}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(actLabel(a,S))}</button>`).join('')}</details>`).join('')}</div>
+        <div class="vmini" onclick="simTab('cas')">${vitHtml}</div></div>${S.mode==='hard'? typeBox(S) : groups.map(G=>`<details data-g="${esc(G.g)}" ${testUI(S)? (prevOpen.has(G.g)||G.g===openG?'open':'') : ((first&&G===groups[0])||prevOpen.has(G.g)||G.g===openG||st.phase==='CUF'?'open':'')}><summary>${esc(G.g)}${testUI(S)?` <span class="muted" style="font-weight:400">(${G.a.length})</span>`:''}</summary>${G.a.map(a=>`<button class="ab ${a.id===hintAct?'hint':''}" onclick="simDo('${a.id}')">${esc(actLabel(a,S))}</button>`).join('')}</details>`).join('')}</div>
    </div>
    <div class="mtabs">${[['acts','Actions'],['cas','Casualty'+(bleeding?'<span class="dot"></span>':'')],['log','Log']].map(([k,l])=>`<button class="${mtab===k?'on':''}" onclick="simTab('${k}')">${l}</button>`).join('')}</div>`);
   simClock();
+  if(S.mode==='hard' && innerWidth>700 && !$('#modal').innerHTML){ const i=$('#typeact'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }
 }
 const GORDER=['Care Under Fire','Tactical Field Care setup','M — Massive hemorrhage','A — Airway','R — Respiration','C — Circulation','H — Hypothermia & head','Eye trauma','P — Pain & meds','W — Wounds & burns','S — Splint','CPR','Reassess','Comms, DD 1380 & evac'];
 /* Test mode: actions grouped by type and sorted A-Z, so the menu doesn't spell out the MARCH sequence */
@@ -1885,14 +1951,389 @@ const TEST_LABEL={beginTFC:'Begin Tactical Field Care (fire suppressed)', shockA
  head:'Assess for head injury', pupils:'Check pupils & posturing', loosen:'Loosen a tourniquet', monR:'Monitor breathing', neuro:'Neuro reassessment',
  reAir:'Reassess airway', wait:'Keep monitoring (5 min)', meds:'Give medication…', blood:'Transfuse 1 unit blood product', pack:'Pack wound / hold pressure…',
  opp:'Decompress the opposite side?', npa:'NPA + bag-valve-mask…', hypo:'Minimize exposure / insulate', capno:'Electronic monitoring (SpO2, EtCO2)', reAll:'Reassess all interventions'};
-const actLabel=(a,S)=> S.mode==='test' ? (TEST_LABEL[a.id]||a.l.replace(/^▶ /,'')) : a.l;
+const actLabel=(a,S)=> testUI(S) ? (TEST_LABEL[a.id]||a.l.replace(/^▶ /,'')) : a.l;
 function testGroups(){ return TEST_GROUPS.map(([g,ids])=>({g, a:ids.split(' ').map(i=>ACT[i]).filter(Boolean).sort((x,y)=>actLabel(x,SIM).localeCompare(actLabel(y,SIM)))})); }
 function simTab(k){ SIM.mtab=k; simRender(); window.scrollTo(0,0); }
+/* ===================== DRUG CARDS (transcribed from the course drug cards) ===================== */
+const DCARDS = [
+ {id:'acetaminophen', n:'Acetaminophen', cls:'Non-narcotic analgesic and antipyretic', col:'#b03a3a', by:'CLS, CMC and CPP', k9:1,
+  use:'Pain management with a casualty who can stay in the fight / mission capable.',
+  rows:[['Dosage','<b>1000–1300 mg</b> PO every 8 hours'],['Route','PO'],['Contra-indications','Acetaminophen hypersensitivity; use caution with known severe liver disease'],
+   ['Side effects','Rash, nausea, vomiting, dizziness, lethargy, diaphoresis, chills or abdominal pain with acute poisoning; elevated LFTs, hypoglycemia and hepatorenal failure with hepatic toxicity'],
+   ['Drug interactions','Cholestyramine may decrease absorption; barbiturates, carbamazepine, phenytoin, rifampin and excessive alcohol may increase the potential for hepatotoxicity']],
+  opd:'20–45 min / 1–2 hrs / 3–4 hrs', tac:'Minimal to no mission impact. <b>DO NOT</b> give to K-9 casualties.'},
+ {id:'meloxicam', n:'Meloxicam', cls:'COX-2 inhibitor NSAIA for analgesia and fever reduction', col:'#2f5e3a', by:'CLS, CMC and CPP', k9:1,
+  use:'Pain management with a casualty who can stay in the fight / mission capable.',
+  rows:[['Dosage','<b>15 mg</b> PO every 24 hours'],['Route','PO'],['Contra-indications','NSAIA or salicylate hypersensitivity, asthma, severe renal or hepatic disease; potential benefits may warrant use in pregnant women despite potential risks if the alternative is worse'],
+   ['Side effects','Edema, flu-like syndrome, abdominal pain, diarrhea, dyspepsia, nausea, ulceration, GI bleed, anemia, headache or insomnia'],
+   ['Drug interactions','Decreased effect of ACE inhibitors and diuretics; increased lithium levels and toxicity; increased GI bleed risk with aspirin and warfarin']],
+  opd:'30–60 min / 5–6 hrs / 20–24 hrs', tac:'Minimal to no mission impact. <b>DO NOT</b> give to K-9 casualties.'},
+ {id:'suzetrigine', n:'Suzetrigine', cls:'Selective NaV1.8 sodium channel blocker, non-opioid analgesic', col:'#7fa6cc', by:'CLS, CMC and CPP', k9:1,
+  use:'Pain management with a casualty who can stay in the fight / mission capable.',
+  rows:[['Dosage','<b>100 mg</b> PO once (2 × 50 mg tablets), then <b>50 mg</b> every 12 hours'],['Route','PO'],['Contra-indications','Hypersensitivity to suzetrigine. Do not use with known medications that strongly slow suzetrigine breakdown. Avoid in casualties with severe liver or kidney disease'],
+   ['Side effects','Itching, muscle spasms, rash, nausea, sleepiness, abnormal heart rhythm, or increased muscle enzyme levels'],
+   ['Drug interactions','Strong CYP3A inhibitors are contraindicated; moderate CYP3A inhibitors may require dose adjustment; strong or moderate CYP3A inducers may reduce effectiveness; avoid grapefruit; may reduce the effectiveness of some medications, including certain hormonal contraceptives']],
+  opd:'2–4 hrs / ~3 hrs / ≥ 24 hrs', tac:'Minimal to no mission impact. Casualty must be able to swallow and protect his airway: no PO meds for an unconscious casualty, one who cannot swallow, is actively vomiting, or needs immediate airway intervention. Swallow tablets whole (do not chew or crush). Take the starting dose on an empty stomach when tactically feasible. Clear liquids OK; avoid grapefruit. Document dose, route, time and response. <b>DO NOT</b> give to K-9 casualties.'},
+ {id:'ketamine', n:'Ketamine', cls:'Nonbarbiturate anesthetic', col:'#7d9e4e', by:'CMC and CPP', noweap:1,
+  use:'Pain management with a casualty who cannot stay in the fight / non-mission capable.',
+  rows:[['Dosage','<b>100 mg (1 mg/kg) IM</b>, repeat every 30 min PRN<br><b>50 mg (0.5 mg/kg) IN</b>, repeat every 30 min PRN<br><b>25 mg (0.2–0.3 mg/kg) IV or IO</b> delivered over 1 min, repeat every 30 min PRN'],['Route','IN, IM, IO and IV'],
+   ['Contra-indications','Hypersensitivity to ketamine, prior known allergy'],['Side effects','Nausea, headache, dizziness, increased oral secretions, mild increase in blood pressure or heart rate'],
+   ['Drug interactions','Effects are increased when combined with other analgesics or muscle relaxants']],
+  opd:'30 sec–4 min (IV &lt; IO &lt; IN &lt; IM) / 1–10 min / 5–25 min', tac:'Secure the casualty\'s weapons, communications and sensitive equipment. Give IV ketamine slowly over 1 minute. Mental status changes can affect shock and TBI assessment: use AVPU to set a baseline BEFORE giving it. Eye injury does not rule out ketamine. End points: pain controlled or nystagmus develops. Increased secretions: be ready to suction. Monitor airway, breathing and circulation closely and be ready to support respirations.'},
+ {id:'esketamine', n:'Esketamine', cls:'NMDA receptor antagonist', col:'#8fa8bb', by:'CMC and CPP',
+  use:'Pain management with a casualty who cannot stay in the fight / non-mission capable.',
+  rows:[['Dosage','<b>14 mg IN</b> repeat every 30 min PRN, or <b>28 mg IN</b> repeat every 30 min PRN'],['Route','IN only'],
+   ['Contra-indications','Aneurysmal vascular disease (thoracic or abdominal aorta, intracranial, or peripheral arterial vessels); arteriovenous malformation; history of intracerebral hemorrhage; hypersensitivity to esketamine or ketamine. Use with caution when at risk of an increase in blood pressure or intracranial pressure'],
+   ['Side effects','Sedation, dissociation, dizziness, vertigo, nausea, vomiting, increased blood pressure, anxiety, lethargy, headache, hypoesthesia, feeling drunk, impaired cognition, nasal discomfort, throat irritation, respiratory depression, or rare respiratory arrest'],
+   ['Drug interactions','CNS depressants (benzodiazepines, opioids, alcohol) may increase sedation; psychostimulants (amphetamines, methylphenidate, modafinil, armodafinil) and MAOIs may increase blood pressure']],
+  opd:'20–40 min / 2–4 hrs / 7–12 hrs', tac:'Follow unit SOP for weapon and comm safety. Use AVPU to set a baseline before giving it. Intranasal route only; may be less reliable with facial trauma, nasal obstruction, heavy nasal bleeding or contamination. Monitor airway, breathing, circulation, mental status and blood pressure closely; use pulse oximetry if available. Be prepared to support respirations.'},
+ {id:'ondansetron', n:'Ondansetron', cls:'Antiemetic (5-HT3 antagonist)', col:'#4a86b5', by:'CMC and CPP',
+  use:'Prevention and management of nausea and vomiting associated with pain management medications.',
+  rows:[['Dosage','<b>4 mg</b> every 8 hrs; repeat after 15 min for persistent symptoms; no more than 8 mg per 8-hr block'],['Route','IV, IO, translingual, IM'],
+   ['Contra-indications','Hypersensitivity to ondansetron; use cautiously with hepatic failure; considered relatively safe in pregnancy if clinically indicated'],
+   ['Side effects','Dizziness, lightheadedness, headache, sedation, diarrhea, constipation, dry mouth'],['Drug interactions','Rifampin may decrease ondansetron levels']],
+  opd:'20 sec–4 min (IV &lt; IO &lt; translingual &lt; IM) / 10–40 min / 4 hrs', tac:'Do NOT use the PO pill. Use translingual: the oral dissolving tablet (ODT). Oral ondansetron is NOT an acceptable substitute for the ODT. Do not handle the ODT with wet hands. Give IV/IO by slow push.'},
+ {id:'cefadroxil', n:'Cefadroxil', cls:'First-generation cephalosporin (beta-lactam) antibiotic', col:'#3f9e92', by:'CMC',
+  use:'Recommended for all open combat wounds if able to take PO meds.',
+  rows:[['Dosage','<b>1 g</b> once a day'],['Route','PO'],['Contra-indications','Hypersensitivity to cephalosporins or cefadroxil'],
+   ['Side effects','CNS: headache, dizziness, weakness, paresthesia, fever, chills, confusion, fatigue, hallucinations, seizures (high doses). GI: nausea, vomiting, diarrhea, anorexia, abdominal pain, C. diff diarrhea. GU: vaginitis, pruritus, candidiasis. HEMA: thrombocytopenia, anemia, neutropenia, eosinophilia, hemolytic anemia. INTEG: rash, urticaria, dermatitis, injection-site reactions. SYST: anaphylaxis, serum sickness, superinfection, Stevens-Johnson syndrome'],
+   ['Drug interactions','Probenecid, warfarin, metformin, estrogen-based contraceptives']],
+  opd:'Variable / 1–3 hrs / 24 hrs', tac:'Minimal to no impact. Preferred PO antibiotic option.'},
+ {id:'cephalexin', n:'Cephalexin', cls:'First-generation cephalosporin (beta-lactam) antibiotic', col:'#3f9e92', by:'CMC',
+  use:'Recommended for all open combat wounds if able to take PO meds.',
+  rows:[['Dosage','<b>500 mg</b> every 6 hours'],['Route','PO'],['Contra-indications','Hypersensitivity to cephalosporins or cephalexin'],
+   ['Side effects','CNS: headache, dizziness, seizures. GI: nausea, vomiting, diarrhea, anorexia, abdominal pain, C. diff diarrhea, cholestasis. GU: renal failure. HEMA: thrombocytopenia, agranulocytosis, neutropenia, lymphocytosis, eosinophilia, pancytopenia, hemolytic anemia. INTEG: rash, urticaria, dermatitis. MS: arthralgia. SYST: anaphylaxis, serum sickness, Stevens-Johnson syndrome, toxic epidermal necrolysis'],
+   ['Drug interactions','Aminoglycosides, estrogen-based contraceptives, live-virus vaccines, metformin, multivitamins with zinc, probenecid, warfarin']],
+  opd:'Variable / 1.5–4 hrs / 6 hrs', tac:'Minimal to no impact. PO antibiotic option (your checklist lists it as the alternative to cefadroxil).'},
+ {id:'ceftriaxone', n:'Ceftriaxone', cls:'Third-generation cephalosporin (beta-lactam) antibiotic', col:'#3f9e92', by:'CMC',
+  use:'Recommended for all open combat wounds if unable to take PO meds.',
+  rows:[['Dosage','<b>2 g</b> once a day'],['Route','IV, IO, IM'],['Contra-indications','Hypersensitivity to cephalosporins or ceftriaxone'],
+   ['Side effects','CNS: headache, dizziness, seizures. GI: nausea, vomiting, diarrhea, anorexia, abdominal pain, C. diff diarrhea, cholestasis. GU: renal failure. HEMA: thrombocytopenia, agranulocytosis, neutropenia, lymphocytosis, eosinophilia, pancytopenia, hemolytic anemia. INTEG: rash, urticaria, dermatitis, injection-site reaction. SYST: anaphylaxis, serum sickness, Stevens-Johnson syndrome, toxic epidermal necrolysis'],
+   ['Drug interactions','Probenecid, warfarin, metformin, estrogen-based contraceptives']],
+  opd:'Variable / 1.5–4 hrs / 24 hrs', tac:'Minimal to no impact. For IM, reconstitute with 1% lidocaine WITHOUT epinephrine. Give IV ceftriaxone over 30 minutes.'},
+ {id:'moxifloxacin', n:'Moxifloxacin', cls:'Fourth-generation fluoroquinolone antibiotic', col:'#3f9e92', by:'All Service Members, CLS and Combat Medics',
+  use:'Recommended for all open combat wounds and invasive procedures, if able to take PO meds.',
+  rows:[['Dosage','<b>400 mg</b> once a day'],['Route','PO'],['Contra-indications','Hypersensitivity to fluoroquinolones or moxifloxacin, hepatic insufficiency, syphilis, arrhythmias, myocardial ischemia or infarction, QTc prolongation, hypokalemia, or receiving Class IA or Class III antiarrhythmics'],
+   ['Side effects','Dizziness, headache, peripheral neuropathy, nausea, diarrhea, abdominal pain, vomiting, taste perversion, abnormal LFTs, dyspepsia, tendon rupture'],
+   ['Drug interactions','Iron, zinc, antacids, aluminum, magnesium, calcium and sucralfate decrease absorption; atenolol, cisapride, erythromycin, antipsychotics, TCAs, quinidine, procainamide, amiodarone, sotalol may prolong QTc; may cause a false positive on opiate screening']],
+  opd:'1 hr / 2 hrs / 20–24 hrs', tac:'Minimal to no mission impact. Use the moxifloxacin from the casualty\'s own Combat Wound Medication Pack (CWMP).'},
+ {id:'ertapenem', n:'Ertapenem', cls:'Carbapenem (beta-lactam) antibiotic', col:'#3f9e92', by:'CMC',
+  use:'Recommended for all open combat wounds if unable to take PO meds.',
+  rows:[['Dosage','<b>1 g</b> once a day'],['Route','IV, IO, IM'],['Contra-indications','Hypersensitivity to carbapenems, beta-lactams, ertapenem, or local anesthetics (e.g. lidocaine)'],
+   ['Side effects','Injection-site phlebitis or thrombosis, asthenia, fatigue, fever, leg pain, anxiety, altered mental status, dizziness, headache, insomnia, chest pain, hypo- or hypertension, tachycardia, edema, GI upset, increased LFTs, cough, dyspnea, respiratory distress, rash'],
+   ['Drug interactions','Probenecid decreases renal excretion']],
+  opd:'30 sec–5 min / 30 min–2 hrs / 24 hrs', tac:'For IV, reconstitute with 10 mL NS; for IM, 3.2 mL 1.0% lidocaine without epinephrine. Minimal to no mission impact.'},
+ {id:'txa', n:'Tranexamic Acid (TXA)', cls:'Antifibrinolytic agent', col:'#a0313a', by:'Combat Medics',
+  use:'Casualties expected to need significant blood transfusion: hemorrhagic shock, one or more major amputations, penetrating torso trauma, or evidence of severe bleeding; or signs/symptoms of significant TBI or altered mental status with blast injury or blunt trauma.',
+  rows:[['Dosage','<b>2 g</b> slow IV/IO push'],['Route','IV and IO'],['Contra-indications','Hypersensitivity to TXA, subarachnoid hemorrhage, active intravascular clotting; considered relatively safe in pregnancy if clinically indicated'],
+   ['Side effects','Blurred or impaired color vision, nausea, vomiting, diarrhea (temporary)'],['Drug interactions','Factor IX complex concentrates or anti-inhibitor coagulant concentrates (risk of thrombosis may be increased)']],
+  opd:'30 sec–5 min / 30 min–2 hrs / 24 hrs', tac:'Give as soon as possible, but NOT later than 3 hours after injury.'},
+ {id:'calcium', n:'Calcium', cls:'Calcium supplement', col:'#7b6bb8', by:'Combat Medics',
+  use:'For use after blood product transfusions.',
+  rows:[['Dosage','<b>1 g</b>'],['Route','IV or IO'],['Contra-indications','Ventricular fibrillation, hypercalcemia, hypophosphatemia, renal calculi; use cautiously with digitalis, sarcoidosis, renal or cardiac disease, respiratory acidosis or failure'],
+   ['Side effects','Tingling, headache, irritability, weakness, syncope with rapid IV injection, mild drop in blood pressure, vasodilation, bradycardia, arrhythmias, rebound hyperacidity, nausea, polyuria, renal calculi, hypercalcemia, local reactions'],
+   ['Drug interactions','Decreased bioavailability with atenolol, fluoroquinolones and tetracyclines; calcium channel blockers decrease effectiveness; cardiac glycosides increase digitalis toxicity; thiazide diuretics risk hypercalcemia']],
+  opd:'Immediate / immediate / 1–2 hrs', tac:'3 g of 10% calcium gluconate (30 mL) SLOW IV/IO push over 2 minutes, OR 1 g of 10% calcium chloride (10 mL) SLOW IV/IO push over 1 minute, immediately after the first transfused blood product. Watch calcium chloride closely: severe necrosis can occur if a peripheral IV extravasates.'},
+ {id:'epinephrine', n:'Epinephrine', cls:'Sympathomimetic catecholamine (adrenaline analog)', col:'#a542c4', by:'Combat Medics',
+  use:'Emergency treatment of anaphylaxis or allergic reactions.',
+  rows:[['Dosage','<b>0.3 mg</b> (0.3 mL of 1:1000), repeated every 5–10 minutes as needed'],['Route','IM or subcutaneous'],['Contra-indications','None'],
+   ['Side effects','Anxiety, restlessness, tremor, weakness, dizziness, sweating, palpitations, pallor, nausea and vomiting, headache, disorientation, tachycardia'],
+   ['Drug interactions','Antihypertensives reduce its pressor effects; thyroid hormones, antihistamines and some anti-arrhythmics increase its arrhythmogenic effects']],
+  opd:'15–30 sec (IM &lt; subcutaneous) / 20 sec–4 min / 5–10 min', tac:'Standard EpiPens deliver the 0.3 mg IM dose. Casualties in hemorrhagic shock have poor perfusion to the extremities: use large muscles closest to the torso (preference: thigh &gt; deltoid &gt; gluteal).'},
+ {id:'diphenhydramine', n:'Diphenhydramine', cls:'First-generation antihistamine (H1 blocker)', col:'#c94a8e', by:'Combat Medics', noweap:1,
+  use:'Emergent treatment of anaphylaxis or allergic reactions, and non-emergent treatment of adverse drug reactions.',
+  rows:[['Dosage','<b>25 mg</b> initial dose; may consider <b>50 mg</b>; repeat every 4–6 hr PRN; max 300 mg/day'],['Route','IM, IO and IV'],
+   ['Contra-indications','Documented hypersensitivity, breastfeeding mothers; use in pregnancy only if clearly needed'],
+   ['Side effects','Sedation, drowsiness, unsteadiness, dizziness, headache, rare extrapyramidal effects, tremor, or convulsions'],
+   ['Drug interactions','Adds to the effect of other medications that cause drowsiness or decreased consciousness (sedatives, hypnotics)']],
+  opd:'10 sec–20 min (IV &lt; IO &lt; IM) / 15 min–2 hrs / 2–6 hrs', tac:'Antihistamines alone do NOT treat anaphylaxis: use only as an adjunct to epinephrine. Useful for minor, non-life-threatening reactions. Secure the casualty\'s weapons, communications and sensitive equipment.'},
+ {id:'methylpred', n:'Methylprednisolone', cls:'Corticosteroid (anti-inflammatory)', col:'#6f8a45', by:'Combat Medics',
+  use:'For an anaphylactic reaction to a blood product transfusion.',
+  rows:[['Dosage','<b>10–40 mg</b>'],['Route','IV or IO'],['Contra-indications','Systemic fungal infections and known hypersensitivity; potential benefits may warrant use in pregnancy if the alternative is worse'],
+   ['Side effects','Sodium and fluid retention, potassium depletion, hyperglycemia, increased LFTs, muscle weakness, impaired sweating, pancreatitis, esophagitis, urticaria or allergic reactions'],
+   ['Drug interactions','Possible seizures with cyclosporine; decreased efficacy with phenytoin or rifampin; variable effects on anticoagulants']],
+  opd:'Immediate / 1–2 min / 1 hr', tac:'Give 10–40 mg IV or IO AFTER epinephrine and diphenhydramine when treating an anaphylactic reaction to a blood product transfusion.'}
+];
+const DCARD = Object.fromEntries(DCARDS.map(c=>[c.id,c]));
+function cardHtml(c){
+  return `<div class="dcard" style="--dc:${c.col}"><div class="dch"><div><div class="dcn">${c.n}</div><div class="dcc">${c.cls}</div></div><div class="dcb">Used by ${c.by}</div></div>
+   <div class="dcbody"><div class="dcu">${c.use}</div>${c.rows.map(r=>`<div class="dcr"><div class="dcl">${r[0]}</div><div class="dcv">${r[1]}</div></div>`).join('')}
+   <div class="dco"><b>Onset / peak / duration:</b> ${c.opd}</div><div class="dco"><b>Tactical considerations:</b> ${c.tac}</div>
+   ${c.k9||c.noweap?`<div class="dcflag">${c.k9?'🐕 Do NOT give to K-9':''}${c.k9&&c.noweap?' · ':''}${c.noweap?'🔫📻 Secure weapons & comms':''}</div>`:''}</div></div>`;
+}
+function cardsView(){
+  const groups=[['Pain (mission capable, PO)',['acetaminophen','meloxicam','suzetrigine']],['Pain (non-mission capable)',['ketamine','esketamine']],['Nausea',['ondansetron']],
+    ['Antibiotics',['cefadroxil','cephalexin','moxifloxacin','ceftriaxone','ertapenem']],['Bleeding & transfusion',['txa','calcium']],['Anaphylaxis / allergic reaction',['epinephrine','diphenhydramine','methylpred']]];
+  setMain(`<h1>Drug Cards</h1><p class="sub">All ${DCARDS.length} cards from your course. Tap <b>Hide doses</b> to quiz yourself: dose and route are blurred until you tap them.</p>
+   <div class="row" style="margin-bottom:10px"><button class="btn pri" onclick="go('d-quiz:card')">Quiz me on the cards</button><label style="margin-left:10px"><input type="checkbox" id="dchide" onchange="document.querySelector('.dcgrid').classList.toggle('hide',this.checked)"> Hide doses</label></div>
+   <div class="note">Your TTA checklist is what's graded on the lane. It names <b>Cefadroxil / Cephalexin</b> (PO) or <b>Ceftriaxone</b> (IV/IO/IM) for antibiotics, and <b>CWMP</b> vs <b>ketamine / esketamine</b> for pain. The other cards are good to know, and the simulator will tell you when a drug is on the cards but not on your checklist.</div>
+   <div class="dcgrid">${groups.map(([g,ids])=>`<h2 style="grid-column:1/-1">${g}</h2>${ids.map(i=>cardHtml(DCARD[i])).join('')}`).join('')}</div>`);
+  document.querySelectorAll('.dcgrid .dcr').forEach(r=>{ if(/Dosage|Route/.test(r.firstChild.textContent)) r.classList.add('dz'); r.onclick=()=>r.classList.toggle('rev'); });
+}
+const CARDQ = [
+ ['Acetaminophen dose?', ['1000–1300 mg PO every 8 hours','500 mg PO every 4 hours','2 g PO once','1000 mg IV every 6 hours'], 'Acetaminophen: 1000–1300 mg PO q 8 hours.'],
+ ['Meloxicam dose?', ['15 mg PO every 24 hours','7.5 mg PO every 8 hours','15 mg IM once','30 mg PO once'], 'Meloxicam: 15 mg PO q 24 hours.'],
+ ['Suzetrigine dose?', ['100 mg PO once (2 × 50 mg), then 50 mg every 12 hours','50 mg PO every 6 hours','100 mg IV every 12 hours','200 mg PO once a day'], 'Suzetrigine: 100 mg PO once (2 × 50 mg tablets), repeat 50 mg q 12 hours.'],
+ ['Which casualty gets acetaminophen, meloxicam or suzetrigine?', ['Mission capable, can stay in the fight, able to take PO','Non-mission capable with severe pain','Unconscious casualty','Any casualty in shock'], 'These cards say: pain management for a casualty who can stay in the fight / mission capable.'],
+ ['Which pain meds must NOT be given to a K-9 casualty?', ['Acetaminophen, meloxicam and suzetrigine','TXA','Ceftriaxone','Calcium'], 'The acetaminophen, meloxicam and suzetrigine cards all say DO NOT give to K-9 casualties.'],
+ ['Ketamine IM dose?', ['100 mg (1 mg/kg) IM, repeat every 30 min PRN','50 mg IM','25 mg IM','200 mg IM once'], 'Ketamine: 100 mg (1 mg/kg) IM, repeat q 30 min PRN.'],
+ ['Ketamine intranasal (IN) dose?', ['50 mg (0.5 mg/kg) IN, repeat every 30 min PRN','100 mg IN','25 mg IN','14 mg IN'], 'Ketamine: 50 mg (0.5 mg/kg) IN, repeat q 30 min PRN.'],
+ ['Ketamine IV/IO dose?', ['25 mg (0.2–0.3 mg/kg) IV/IO over 1 minute, repeat every 30 min PRN','100 mg rapid IV push','50 mg IV over 10 minutes','1 mg/kg IV push'], 'Ketamine: 25 mg (0.2–0.3 mg/kg) IV or IO delivered over 1 min, repeat q 30 min PRN.'],
+ ['Ketamine end points?', ['Pain controlled or nystagmus develops','Casualty loses consciousness','SpO2 falls below 90%','Heart rate below 60'], 'Ketamine tactical considerations: end points include control of pain or development of nystagmus.'],
+ ['Ketamine side effect you must be ready for?', ['Increased oral secretions: be prepared to suction','Bradycardia','Hypoglycemia','Bleeding'], 'Ketamine: increased secretions (be prepared to suction); monitor ABC and be ready to support respirations.'],
+ ['Esketamine dose and route?', ['14 mg or 28 mg IN, repeat every 30 min PRN','28 mg IM','14 mg IV/IO','56 mg PO'], 'Esketamine: 14 mg IN or 28 mg IN, repeat q 30 minutes PRN. Intranasal only.'],
+ ['Esketamine contraindication?', ['Aneurysmal vascular disease or history of intracerebral hemorrhage','Eye injury','Casualty is in pain','Open fracture'], 'Esketamine contraindications include aneurysmal vascular disease, AV malformation, history of intracerebral hemorrhage, hypersensitivity.'],
+ ['Ondansetron dose?', ['4 mg every 8 hrs; may repeat after 15 min; max 8 mg per 8 hrs','8 mg every 4 hours','16 mg once','4 mg every hour'], 'Ondansetron: 4 mg q 8 hrs, repeat after 15 min for persistent symptoms, no more than 8 mg / 8 hr block.'],
+ ['Which ondansetron form is NOT acceptable?', ['The oral (PO) pill. Use the oral dissolving tablet (translingual)','Oral dissolving tablet (ODT)','IV slow push','IM'], 'Ondansetron: do not use PO (pill form); use translingual ODT. Oral ondansetron is NOT an acceptable alternative to the ODT.'],
+ ['Cefadroxil dose?', ['1 g PO once a day','500 mg PO every 6 hours','2 g IV once a day','1 g IV every 8 hours'], 'Cefadroxil: 1 g PO q day. Preferred PO antibiotic.'],
+ ['Cephalexin dose?', ['500 mg PO every 6 hours','1 g PO once a day','500 mg IV every 6 hours','2 g PO once'], 'Cephalexin: 500 mg PO q 6 hours.'],
+ ['Ceftriaxone dose and routes?', ['2 g IV/IO/IM once a day','1 g PO once a day','2 g PO once a day','500 mg IV every 6 hours'], 'Ceftriaxone: 2 g q day, IV/IO/IM. For open combat wounds when the casualty cannot take PO.'],
+ ['How do you give IV ceftriaxone, and how do you mix it for IM?', ['IV over 30 minutes; IM reconstituted with 1% lidocaine without epinephrine','Rapid IV push; IM with sterile water','IV over 10 seconds; IM with lidocaine with epinephrine','IM only, never IV'], 'Ceftriaxone: reconstitute for IM with 1% lidocaine without epinephrine, and give IV over 30 minutes.'],
+ ['Moxifloxacin dose?', ['400 mg PO once a day (from the casualty\'s own CWMP)','400 mg IV every 8 hours','800 mg PO once','200 mg IM'], 'Moxifloxacin: 400 mg PO q day. Use the one in the casualty\'s own CWMP.'],
+ ['Ertapenem dose and routes?', ['1 g IV/IO/IM once a day','2 g PO once a day','500 mg IV every 6 hours','1 g PO once a day'], 'Ertapenem: 1 g q day, IV/IO/IM, for open combat wounds when unable to take PO.'],
+ ['How do you reconstitute ertapenem?', ['IV: 10 mL normal saline; IM: 3.2 mL 1% lidocaine without epinephrine','IV: 1 mL sterile water; IM: 10 mL NS','It comes premixed','IM: lidocaine with epinephrine'], 'Ertapenem: for IV reconstitute with 10 mL NS; for IM 3.2 mL 1.0% lidocaine without epinephrine.'],
+ ['TXA dose and route?', ['2 g slow IV/IO push','1 g IM','2 g PO','1 g rapid IV push'], 'TXA: 2 g slow IV/IO push.'],
+ ['TXA time limit?', ['As soon as possible, but NOT later than 3 hours after injury','6 hours','24 hours','1 hour'], 'TXA: administer as soon as possible but not later than 3 hours after injury.'],
+ ['Calcium after the first blood product: what exactly?', ['1 g of 10% calcium chloride (10 mL) slow IV/IO over 1 min, or 3 g of 10% calcium gluconate (30 mL) over 2 min','2 g calcium IM','1 g calcium PO','Calcium before the first unit of blood'], 'Calcium card: 3 g of 10% calcium gluconate (30 mL) SLOW IV/IO push over 2 min, or 1 g of 10% calcium chloride (10 mL) SLOW IV/IO push over 1 min, immediately after the first transfused blood product.'],
+ ['Epinephrine for anaphylaxis?', ['0.3 mg IM (0.3 mL of 1:1000), repeat every 5–10 min as needed','1 mg IV push','0.03 mg IM','3 mg IM'], 'Epinephrine: 0.3 mg (0.3 mL of 1:1000) IM or subcutaneous, repeated every 5 to 10 minutes as necessary.'],
+ ['Epinephrine injection site for a casualty in hemorrhagic shock?', ['Thigh, then deltoid, then gluteal','Gluteal, then deltoid, then thigh','Forearm','Abdomen'], 'Epinephrine: use large muscles closest to the torso, in order of preference thigh > deltoid > gluteal.'],
+ ['Diphenhydramine dose?', ['25 mg IM/IO/IV (may consider 50 mg); repeat every 4–6 hr PRN; max 300 mg/day','100 mg PO once','25 mg PO only','500 mg IV'], 'Diphenhydramine: 25 mg initial, may consider 50 mg; repeat q 4–6 hr PRN; max daily dose 300 mg. IM, IO and IV.'],
+ ['Role of diphenhydramine in anaphylaxis?', ['Only as an adjunct to epinephrine','First-line instead of epinephrine','Replaces methylprednisolone','It is never used'], 'Diphenhydramine should only be used as an adjunct to epinephrine during anaphylaxis management.'],
+ ['Methylprednisolone: when and how much?', ['10–40 mg IV/IO after epinephrine and diphenhydramine, for a blood transfusion anaphylactic reaction','125 mg IM for any pain','40 mg PO for nausea','10 mg IN before ketamine'], 'Methylprednisolone: 10–40 mg IV or IO, after first giving epinephrine and diphenhydramine, for an anaphylactic reaction from a blood product transfusion.']
+].map(([q,a,why])=>({cat:'card', q, a, why, src:'Drug card'}));
+
+/* ===================== SIMULATOR: MODES ===================== */
+const isTest = S=>S.mode==='test'||S.mode==='hard';
+const testUI = S=>S.mode!=='walk';              // Practice, Test and Hard all use the grouped A–Z menu
+const MODENAME = {walk:'Walkthrough', practice:'Practice', test:'Test', hard:'Test (Hard)'};
+
+/* ===================== SIMULATOR: STEP-BY-STEP TECHNIQUE ===================== */
+// Steps avoid the specific numbers/choices the action's own form grades (sites, gauges, minutes), so ordering them never gives the answer away.
+const HOWTO = {
+ tq:{t:'Tourniquet (CAT)', s:['Route the band around the limb above the wound','Pull the band tight and fasten it back on itself','Twist the windlass until the bleeding stops','Lock the windlass in its clip','Secure the windlass with the strap','Note the time of application'],
+   tip:'Under fire: high and tight, over the uniform. In TFC: directly on skin, 2–3 inches above the wound. Effective = bleeding stopped and no distal pulse.'},
+ pack:{t:'Wound packing', pre:S=>revealedW(S,w=>w.bleed!=='none'&&!w.burn&&!w.chest).length, s:['Expose the wound and find the source of bleeding','Pack hemostatic gauze into the wound, onto the bleeding source','Hold firm direct pressure','Check that the bleeding is controlled','Apply a pressure bandage over the packing'], tip:'Hold pressure for 3 minutes. Never pack a head wound cavity.'},
+ jtq:{t:'Junctional tourniquet', pre:S=>revealedW(S,w=>w.junctional).length, s:['Pack the junctional wound with hemostatic gauze','Position the device\'s pad over the wound','Buckle the belt around the hips','Tighten / inflate until the bleeding stops','Reassess the wound and secure the device'], tip:'Pack first, then the junctional tourniquet without delay.'},
+ npa:{t:'NPA + bag-valve-mask', s:['Size the NPA: tip of the nose to the earlobe','Lubricate the NPA','Insert it into the nostril, bevel toward the septum','Advance it straight back until the flange rests on the nostril','Seal the BVM mask and ventilate','Watch for chest rise and reassess'], tip:'TBI with no EtCO2: 10 breaths per minute, low tidal volume.'},
+ cric:{t:'Surgical cricothyroidotomy', pre:S=>!!S.sc.cric, s:['Find the cricothyroid membrane by its landmarks','Stabilize the larynx with your non-dominant hand','Make a vertical skin incision over the membrane','Make a horizontal incision through the membrane','Insert the tube through the opening','Inflate the cuff, secure the tube, and confirm placement'], tip:'Lidocaine on a conscious casualty. Confirm with EtCO2.'},
+ seal:{t:'Chest seal', pre:S=>revealedW(S,w=>w.chest&&!S.st.w[w.id].sealed).length, s:['Expose the chest and find every hole, front and back','Wipe blood and dirt from around the wound','Apply the seal over the wound','Smooth the edges down so it sticks','Seal any other hole the same way','Monitor for tension pneumothorax'], tip:'Use a VENTED chest seal. Burp or remove it if tension develops.'},
+ ndc:{t:'Needle decompression', s:['Confirm signs of tension pneumothorax on the injured side','Locate the insertion site','Clean the site','Insert the needle perpendicular to the chest wall, over the top of the rib','Hold it in place','Remove the needle and secure the catheter','Reassess breathing and SpO2'], tip:'10 or 14 gauge, 3.25 inch. 5th ICS anterior axillary line or 2nd ICS midclavicular line. Hold 5–10 seconds.'},
+ biNDC:{t:'Bilateral needle decompression', pre:S=>!!S.sc.arrest, s:['Confirm no pulse and no breathing after torso trauma','Locate the insertion site on one side','Insert the needle over the top of the rib and decompress','Repeat on the other side','Reassess for pulse and breathing'], tip:'If there is still no pulse or breathing, care can be discontinued.'},
+ binder:{t:'Pelvic binder', pre:S=>!!S.sc.pelvicFx, s:['Empty the pockets around the hips','Slide the binder under the casualty without lifting the pelvis','Center it over the greater trochanters','Pull it tight and secure it','Reassess pulses in the legs'], tip:'Indicated after severe blunt force or blast with suspected pelvic fracture.'},
+ iv:{t:'IV / IO access', pre:S=>!S.st.iv, s:['Choose the site','Clean the site','Insert the catheter or IO needle','Confirm placement with a flush','Secure the line'], tip:'Indicated for hemorrhagic shock, significant risk of shock, or meds the casualty can\'t take by mouth.'},
+ blood:{t:'Blood transfusion', pre:S=>S.st.iv, s:['Verify the blood product','Spike the bag and prime the line through the fluid warmer','Transfuse the unit','Reassess radial pulse, mental status and SBP'], tip:'Calcium after the first unit. Reassess after EACH unit; stop when the target is met.'},
+ recov:{t:'Recovery position', pre:S=>!conscious(S.sc), s:['Kneel beside the casualty','Place the near arm out at a right angle','Bring the far arm across the chest, back of the hand to the cheek','Bend the far knee and roll him toward you','Tilt the head back, chin away from the chest'], tip:'For an unconscious casualty who can\'t protect his airway.'},
+ warm:{t:'Hypothermia prevention', s:['Minimize exposure and remove wet clothing','Insulate him from the ground','Place the active warming blanket on the torso, over a layer (not on skin)','Wrap him in the impermeable enclosure bag'], tip:'Start early; every trauma casualty is at risk.'},
+ shield:{t:'Penetrating eye injury', pre:S=>!!S.sc.eye, s:['Check and document visual acuity','Cover the eye without putting pressure on it','Tape the cover to the forehead and cheek','Give the antibiotic'], tip:'Rigid eye shield, never a pressure patch.'},
+ dress:{t:'Evisceration / stump / impaled object', pre:S=>revealedW(S,w=>(w.evisceration||w.impaled||w.amp)&&!S.st.w[w.id].dressed).length, s:['Expose and inspect the wound','Cover it with a sterile dressing (moist for exposed bowel)','Pad and stabilize anything sticking out','Secure the dressing loosely','Reassess the wound'], tip:'Never push organs back in, remove an impaled object, or take a tourniquet off a stump.'},
+ splint:{t:'Splinting a fracture', pre:S=>revealedW(S,w=>w.fracture).length, s:['Check pulse, motor and sensation below the injury','Pad the splint','Immobilize the joints above and below the fracture','Pad around any impaled object','Recheck pulse, motor and sensation'], tip:'Splint without disturbing an impaled object.'},
+ coverBurn:{t:'Burn care', pre:S=>!!S.sc.burns, s:['Make sure the burning process has stopped','Cover the burns with dressings','Prevent hypothermia'], tip:'Dry sterile dressings. Trauma first, burns second.'},
+ convert:{t:'Tourniquet conversion', pre:S=>S.st.tqs.some(q=>q.active), s:['Confirm all conversion conditions are met','Pack the wound and apply a pressure dressing','Slowly loosen the tourniquet, leaving it in place','Watch the wound for bleeding','Retighten the tourniquet if bleeding returns'], tip:'Only if: not in shock, can be closely monitored, not an amputation. Not after 6 hours without lab capability.'}
+};
+function techModal(id, done){
+  const S=SIM, H=HOWTO[id];
+  const tipHtml = H.tip?`<div class="note" style="margin:8px 0 0">${esc(H.tip)}</div>`:'';
+  if(S.mode==='walk'){
+    modal(`<h3 style="margin-top:0">How to: ${esc(H.t)}</h3><ol class="howto">${H.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${tipHtml}
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="tgo">Do it</button></div>`);
+    $('#tgo').onclick=()=>{ S.st.tech[id]={shown:1}; closeModal(); done(); }; return;
+  }
+  const pool=shuffle(H.s.map((x,i)=>({x,i}))), pick=[];
+  const draw=()=>{
+    modal(`<h3 style="margin-top:0">${esc(H.t)}: steps in order</h3><p class="muted" style="margin-top:0;font-size:13px">Tap the steps in the order you'd do them. Tap a numbered step to put it back.</p>
+      <ol class="howto pickd">${pick.map((p,k)=>`<li><button class="ab" data-k="${k}">${esc(p.x)}</button></li>`).join('')}</ol>
+      <div class="howpool">${pool.filter(p=>!pick.includes(p)).map(p=>`<button class="ab" data-i="${p.i}">${esc(p.x)}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="tgo" ${pick.length<H.s.length?'disabled':''}>Do it</button></div>`);
+    document.querySelectorAll('#modal .pickd button').forEach(b=>b.onclick=()=>{ pick.splice(+b.dataset.k,1); draw(); });
+    document.querySelectorAll('#modal .howpool button').forEach(b=>b.onclick=()=>{ pick.push(pool.find(p=>p.i===+b.dataset.i)); draw(); });
+    $('#tgo').onclick=()=>{
+      const ok=pick.every((p,k)=>p.i===k); S.st.tech[id]={ok, order:pick.map(p=>p.i)};
+      if(S.mode!=='practice'){ closeModal(); done(); return; }
+      modal(`<h3 style="margin-top:0">${ok?'✓ Right order':'✗ Not quite'}: ${esc(H.t)}</h3><p class="muted" style="margin-top:0;font-size:13px">${ok?'':'Correct order below. Red = where your order was different.'}</p>
+        <ol class="howto">${H.s.map((x,k)=>`<li style="${pick[k].i===k?'':'color:#ff8a80'}">${esc(x)}</li>`).join('')}</ol>${tipHtml}
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="tgo2">Continue</button></div>`);
+      $('#tgo2').onclick=()=>{ closeModal(); done(); };
+    };
+  };
+  draw();
+}
+
+/* ===================== SIMULATOR: WHAT THE CASUALTY DOES ===================== */
+const WHO = {s1:'PFC Diaz', s2:'SGT Okafor', s3:'LCpl Burke', s4:'Pvt Alvarez', s5:'Cpl Nguyen', s6:'PFC Hale', s7:'SSgt Cole'};
+const RESP_SC = {
+ s1:{returnFire:'Diaz rolls onto his side and fires a few rounds at the tree line, then flattens out, yelling about his leg.', directCas:'"I\'m hit in the leg! I can\'t walk!" He keeps his rifle pointed at the tree line and tries to crawl, but his right leg drags.', drag:'He grabs your drag strap and pushes with his good leg as you pull him behind the wall.'},
+ s2:{returnFire:'SPC Reed fires from behind the barrier with his good arm. SGT Okafor does not move.', directCas:'SPC Reed yells "Moving!" and gets behind the barrier, holding his arm. SGT Okafor does not respond.', drag:'SGT Okafor is dead weight. You drag him by his drag strap behind the vehicle barrier. SPC Reed covers you.'},
+ s3:{returnFire:'Burke fires a short burst toward the sniper\'s position, then curls up coughing.', directCas:'He gasps "Can\'t... breathe..." and drags himself a couple of feet toward cover, then stops, coughing.', drag:'He tries to help but can\'t catch his breath. You drag him into the building.'},
+ s4:{returnFire:'Alvarez groans and paws at his rifle but can\'t lift it.', directCas:'He moans and turns his head toward your voice, but he can\'t follow the instruction.', drag:'He moans as you drag him into a ditch. His leg leaves a blood trail.'},
+ s7:{returnFire:'Cole does not move.', directCas:'No response. He is not moving.', drag:'He is limp and does not react as you drag him behind cover.'}
+};
+const AVP = S=>vitals(S).avpu;
+const RESP = {
+ returnFire:S=>AVP(S)==='A'?'He returns fire too, then keeps his head down.':AVP(S)==='V'?'He groans and tries to lift his weapon, but can\'t.':'He does not move.',
+ directCas:S=>AVP(S)==='A'?'He yells back that he understands and crawls toward cover.':AVP(S)==='V'?'He mumbles but can\'t do what you say.':'No response.',
+ drag:S=>AVP(S)==='A'?'He pushes with his arms and legs to help you.':'He is dead weight as you drag him.',
+ tq:S=>({A:'"Ahh! That hurts!" He yells as you crank the windlass, then grits his teeth.', V:'He cries out when you tighten it.', P:'He moans and pulls the limb away when you tighten it.'})[AVP(S)]||'No reaction.',
+ pack:S=>({A:'He screams and grabs your arm as you pack the gauze into the wound.', V:'He groans loudly when you press on the wound.', P:'He moans when you press.'})[AVP(S)]||null,
+ jtq:S=>({A:'He yells as the device tightens.', V:'He groans as the device tightens.', P:'He moans.'})[AVP(S)]||null,
+ seal:S=>AVP(S)==='A'?'He coughs and tries to take a deep breath.':null,
+ ndc:S=>AVP(S)==='A'||AVP(S)==='V'?'He flinches as the needle goes in.':null,
+ npa:S=>AVP(S)==='A'||AVP(S)==='V'?'He coughs and gags a little as it goes in, then settles.':'No reaction as it goes in.',
+ sitUp:S=>conscious(S.sc)?'He leans forward and spits out blood. "That\'s better."':null,
+ iv:S=>({A:'He winces as the needle goes in.', V:'He groans.', P:'He pulls his arm away a little.'})[AVP(S)]||null,
+ binder:S=>AVP(S)==='A'||AVP(S)==='V'?'He cries out as the binder tightens around his hips.':AVP(S)==='P'?'He moans.':null,
+ splint:S=>AVP(S)==='A'||AVP(S)==='V'?'He groans as you move the arm onto the splint.':null,
+ coverBurn:S=>AVP(S)==='A'||AVP(S)==='V'?'He winces as the dressings go on, then relaxes a little.':null,
+ shield:S=>conscious(S.sc)?'"I can\'t see out of it, Doc." He keeps his hands away from his face.':null,
+ warm:S=>conscious(S.sc)?'After a few minutes he stops shivering.':null,
+ disarm:S=>AVP(S)==='A'?'He hands over his rifle and grenades without arguing.':'You take his rifle and grenades. He does not resist.',
+ talk:S=>S.sc.id==='s6'?'He nods. "Thanks, Doc. Can I get some water?"':conscious(S.sc)?'"Am I going to make it, Doc?" He calms down a little.':null,
+ litter:S=>conscious(S.sc)?'"Am I going home?" he asks as you strap him in.':null,
+ meds:(S,a)=>{ const d=a.drug;
+   if(d==='ketamine') return 'After a short while his eyes start to drift side to side (nystagmus) and he stops grimacing. He mumbles, calmer.';
+   if(d==='esketamine') return 'He sniffs and says the spray stings his nose.';
+   if(['cwmp','acetaminophen','meloxicam','suzetrigine','cefadroxil','cephalexin','moxifloxacin'].includes(d)) return conscious(S.sc)?'He swallows the pills with a sip of water.':null;
+   if(d==='ondansetron') return conscious(S.sc)?'He says his stomach settles a bit.':null;
+   if(d==='epinephrine') return conscious(S.sc)?'His heart starts pounding. "I feel jittery, Doc."':null;
+   if(d==='diphenhydramine') return conscious(S.sc)?'He gets drowsy.':null;
+   return null; }
+};
+function casResp(S, id, args){ const o=(RESP_SC[S.sc.id]||{})[id]; const r= o || (RESP[id] && RESP[id](S,args||{})); if(r) simSay('🗣 '+r,'cas'); }
+
+/* ===================== SIMULATOR: HARD MODE (type what you do) ===================== */
+const KW = {
+ returnFire:'return fire|fire back|shoot back|take cover|get to cover|get cover|suppress|suppressive fire|return fire cover',
+ directCas:'direct casualty|direct the casualty|tell casualty|tell the casualty|tell him|instruct casualty|self aid|stay engaged|yell at casualty|shout to casualty',
+ drag:'drag|carry|move casualty|move him|pull him|pull casualty|move cover|casualty cover|drag cover|carry cover',
+ extract:'burning|stop burning|put out fire|extract',
+ tq:'tourniquet|tq|cat|hasty tourniquet|deliberate tourniquet|high and tight',
+ beginTFC:'tactical field care|tfc|fire suppressed|begin tfc|start tfc|fire superiority',
+ security:'security|perimeter|security perimeter|secure the area|set security',
+ bsi:'gloves|bsi|ppe|body substance isolation|glove up',
+ triage:'triage|sort casualties|who first',
+ march:'march paws|marchpaws|verbalize march|verbalize',
+ sweep:'blood sweep|sweep|sweep for bleeding|check for bleeding|bleeding check|blood check',
+ assessTQ:'assess tourniquet|check tourniquet|assess tq|check tq|tourniquet effective|assess cuf tourniquet|assess effectiveness',
+ pack:'pack|packing|pack wound|pack the wound|hemostatic|combat gauze|gauze|wound packing|direct pressure',
+ jtq:'junctional tourniquet|junctional|jtq|sam junctional',
+ shockA:'shock|assess shock|assess for shock|hemorrhagic shock|radial pulse|check radial|mental status',
+ airway:'airway|assess airway|check airway|open airway',
+ obstr:'obstruction|airway obstruction|obstructed airway|blocked airway',
+ sitUp:'sit up|sit him up|lean forward|sitting up',
+ recov:'recovery position|recovery|roll on side|lateral position',
+ suction:'suction|clear secretions|clear mouth|clear the mouth|clear blood',
+ npa:'npa|nasopharyngeal|nasal airway|nasal trumpet|bvm|bag valve|bag valve mask|ventilate|bag him|rescue breaths',
+ cric:'cric|cricothyroidotomy|cricothyrotomy|surgical airway',
+ etco2c:'confirm placement|confirm airway|confirm tube|etco2 confirm|confirm with etco2',
+ cspine:'c spine|cspine|cervical spine|cervical collar|neck stabilization|stabilize neck|collar',
+ reAir:'reassess airway|recheck airway',
+ armor:'body armor|armor|open armor|remove armor|plate carrier|inspect torso|expose chest|expose torso|check chest|check back',
+ pox:'pulse ox|pulse oximeter|pulseox|spo2|assess breathing|check breathing|respirations|respiratory rate|breathing',
+ suspectTP:'tension pneumothorax|tension pneumo|suspect tension|declare tension|tension pneumothorax suspected',
+ seal:'chest seal|seal|occlusive dressing|occlusive|vented seal|hyfin',
+ burp:'burp|burp seal|burp chest seal|remove seal|remove chest seal|lift seal|lift chest seal',
+ ndc:'needle decompression|needle decompress|ndc|needle d|decompress|needle the chest|needle chest|needle',
+ reNDC:'reassess ndc|reassess needle|recheck ndc|ndc effective|check ndc',
+ opp:'opposite side|other side|decompress other side',
+ monR:'monitor breathing|monitor for hypoxia|watch breathing|monitor respirations|monitor for tension|monitor respiratory',
+ capno:'electronic monitoring|continuous monitoring|capnography|etco2 monitoring|monitor spo2|put on monitor|monitor',
+ pelvis:'pelvis|pelvic|assess pelvis|check pelvis|pelvic fracture|assess for pelvic fracture',
+ binder:'pelvic binder|binder|pelvic compression|pelvic sling|sam pelvic',
+ reTQ:'reassess tourniquet|reassess tq|recheck tourniquet|reassess tourniquets|reassess all tourniquets',
+ expose:'expose wound|expose the wound|expose|still needed|tourniquet still needed|look under tourniquet',
+ loosen:'loosen|loosen tourniquet|loosen the tourniquet|release tourniquet|loosen first tourniquet|loosen old tourniquet',
+ confirm:'confirm bleeding|confirm bleeding control|bleeding controlled|confirm control|confirm hemorrhage control',
+ distal:'distal pulse|check distal pulse|pulse below|pedal pulse|check pulse below',
+ tighten:'tighten|tighten tourniquet|crank|tighten tq',
+ convert:'convert|conversion|convert tourniquet|tourniquet conversion|convert tq',
+ mark:'mark|mark tourniquet|mark tourniquets|write time|time on tourniquet|label tourniquet|mark tq',
+ iv:'iv|io|intravenous|intraosseous|iv access|io access|start iv|start an iv|get access|vascular access|access',
+ meds:'medication|medications|meds|drug|txa|tranexamic|calcium|antibiotic|antibiotics|ketamine|esketamine|ceftriaxone|cefadroxil|cephalexin|cwmp|pill pack|pain meds|analgesia|hypertonic|hypertonic saline|hts|plasma|ondansetron|zofran|moxifloxacin|moxi|ertapenem|acetaminophen|tylenol|meloxicam|suzetrigine|epinephrine|epi|epipen|diphenhydramine|benadryl|methylprednisolone|solumedrol|midazolam|versed|give medication',
+ blood:'blood|transfuse|transfusion|whole blood|blood product|give blood|unit of blood|lto',
+ reUnit:'reassess after blood|reassess after transfusion|reassess unit|after unit|reassess after unit',
+ bp:'blood pressure|bp|take bp|check bp|pressure cuff',
+ refr:'refractory|refractory shock',
+ notify:'notify|notify leader|tell leader|notify tactical leader|needs evac|requires evacuation|request evac',
+ hypo:'minimize exposure|insulate|insulate from ground|off the ground|hypothermia prevention',
+ wet:'wet clothing|wet clothes|remove wet|dry clothes|replace wet',
+ warm:'warm|warming|active warming|hypothermia|blanket|hpmk|enclosure|hypothermia wrap|wrap',
+ head:'head injury|assess head|check head|head|assess for head injury',
+ tbi:'tbi|traumatic brain injury|brain injury|moderate tbi|severe tbi',
+ pupils:'pupils|check pupils|posturing|herniation',
+ o2:'oxygen|o2|supplemental oxygen',
+ sbp:'sbp|systolic|sbp target|target sbp|target blood pressure',
+ prio:'prioritize|prioritize shock|shock first|prioritize resuscitation|prioritize hemorrhagic',
+ elevate:'elevate head|elevate|head up|head of bed|30 degrees|elevate torso',
+ headGauze:'scalp|scalp wound|head wound|head bleeding|scalp bleeding|bleeding head',
+ neuro:'neuro|neuro check|neuro reassessment|neuro exam|neurological|gcs',
+ eye:'eye|eyes|assess eye|assess eyes|eye trauma|eye injury|check eyes',
+ acuity:'visual acuity|acuity|vision test|test vision|count fingers',
+ shield:'eye shield|shield|cover eye|cover the eye|rigid shield',
+ allergy:'allergies|allergy|allergic|nkda|check allergies',
+ avpu:'avpu|document avpu|document mental status|baseline avpu',
+ disarm:'disarm|take weapon|take his weapon|remove weapon|secure weapon|secure weapons|take rifle',
+ monP:'monitor after analgesia|monitor pain|monitor abc|monitor after ketamine|monitor mentation',
+ reWounds:'reassess wounds|additional wounds|look for wounds|other wounds|check for more wounds|secondary survey|more wounds',
+ dress:'evisceration|stump|impaled|impaled object|dress wound|dress the wound|dressing|bowel|dress',
+ faceBurn:'facial burns|face burns|inhalation|inhalation injury|airway burn|singed',
+ tbsa:'tbsa|rule of nines|burn percentage|estimate burns|burn estimate|body surface',
+ coverBurn:'cover burns|burn dressing|dress burns|cover the burns|burn dressings',
+ burnFluid:'burn fluids|burn fluid|fluid resuscitation|burn resuscitation|fluids',
+ traumaBurn:'trauma with burns|treat as trauma|trauma casualty with burns|trauma first',
+ splint:'splint|splinting|immobilize|fracture',
+ pms:'pms|cms|pulse motor sensation|motor and sensation|recheck pulse motor|circulation motor sensation',
+ biNDC:'bilateral|bilateral needle|bilateral needle decompression|bilateral ndc|both sides|decompress both|needle both sides',
+ reAll:'reassess all|reassess interventions|reassess everything|reassess all interventions|full reassessment|reassess',
+ wait:'wait|keep monitoring|monitor for 5|wait 5|continue monitoring',
+ talk:'talk|talk to casualty|talk to him|communicate|reassure|explain care',
+ lead:'report to leadership|tactical leadership|leadership|lines 3 4 5|line 3 4 5|report to leader|report lines',
+ mist:'mist|mist report|medevac report|relay report|report to medevac|give mist',
+ card:'dd 1380|1380|tccc card|casualty card|document|documentation|fill out card',
+ litter:'litter|stretcher|put on litter|place on litter',
+ secure:'secure gear|secure bandages|secure loose|rotor wash|secure equipment|secure loose items',
+ stage:'stage|stage casualties|litter team|litter teams|staging',
+ evacSec:'security at evac|evac security|hlz security|security at hlz|security at the evacuation point|maintain security'
+};
+const STOPW = new Set('the a an his him her my to with of on for and at in into from up this that it please then now'.split(' '));
+const KWL = Object.fromEntries(Object.entries(KW).map(([id,s])=>[id, s.split('|').map(k=>normText(k).trim()).filter(Boolean).map(k=>({k, re:new RegExp('(^| )'+k.replace(/[.*+?^${}()[\]\\]/g,'\\$&')+'( |$)'), w:k.split(' ').length*10+k.length/10}))]));
+const DRUGWORDS = {txa:'txa|tranexamic', calcium:'calcium', cefadroxil:'cefadroxil', cephalexin:'cephalexin|keflex', ceftriaxone:'ceftriaxone|rocephin', cwmp:'cwmp|pill pack|wound pack', ketamine:'ketamine', esketamine:'esketamine', midazolam:'midazolam|versed|benzo', hts:'hypertonic|hts', plasma:'plasma',
+  acetaminophen:'acetaminophen|tylenol', meloxicam:'meloxicam|mobic', suzetrigine:'suzetrigine', ondansetron:'ondansetron|zofran', moxifloxacin:'moxifloxacin|moxi|avelox', ertapenem:'ertapenem|invanz', epinephrine:'epinephrine|epi|epipen|adrenaline', diphenhydramine:'diphenhydramine|benadryl', methylpred:'methylprednisolone|solumedrol|steroid'};
+function normText(t){ return ' '+t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>!STOPW.has(w)).join(' ')+' '; }
+function parseAction(text){
+  const t=normText(text).trim(); if(!t) return [];
+  const sc=[];
+  for(const [id,ks] of Object.entries(KWL)){ let best=0; for(const k of ks) if(k.re.test(t) && k.w>best) best=k.w; if(best) sc.push({id,score:best}); }
+  return sc.sort((a,b)=>b.score-a.score);
+}
+let HARD_DRUG=null;
+function typeGo(text){
+  const S=SIM; if(!S||S.ended) return;
+  const inp=$('#typeact'); text = text!=null? text : (inp?inp.value:''); if(!text.trim()) return;
+  const r=parseAction(text);
+  const say=m=>{ S.typeMsg=m; simRender(); };
+  if(!r.length){ say(`Didn't understand "${text}". Try other words, e.g. "apply tourniquet", "blood sweep", "assess airway".`); return; }
+  if(r[1] && r[1].score>=r[0].score-0.6 && r[1].id!==r[0].id){ S.typeMsg=null; S.typeAmb=[r[0].id,r[1].id].concat(r[2]&&r[2].score>=r[0].score-0.6?[r[2].id]:[]); S.typeText=text; simRender(); return; }
+  S.typeMsg=null; S.typeAmb=null; S.typeText='';
+  const id=r[0].id; HARD_DRUG=null;
+  if(id==='meds'){ const tt=normText(text); for(const [d,ws] of Object.entries(DRUGWORDS)) if(ws.split('|').some(w=>tt.includes(' '+w+' '))){ HARD_DRUG=d; break; } }
+  S.lastTyped=`"${text}" → ${actLabel(ACT[id],S).replace(/…$/,'')}`;
+  simDo(id);
+}
+function typeBox(S){
+  return `<div class="typebox"><div class="muted" style="font-size:12.5px;margin-bottom:6px">Type what you do, then press Enter. Details (which limb, which drug…) are asked after.</div>
+   <form onsubmit="typeGo();return false" class="row" style="gap:6px;flex-wrap:nowrap"><input id="typeact" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. apply tourniquet" value="${esc(S.typeText||'')}" style="flex:1;min-width:0"><button class="btn pri">Do it</button></form>
+   ${S.typeAmb?`<div style="margin-top:8px"><div class="muted" style="font-size:12.5px">Did you mean:</div>${S.typeAmb.map(i=>`<button class="ab" onclick="SIM.typeAmb=null;SIM.typeText='';SIM.lastTyped=null;HARD_DRUG=null;simDo('${i}')">${esc(actLabel(ACT[i],S))}</button>`).join('')}</div>`:''}
+   ${S.typeMsg?`<div class="fbbox" style="margin-top:8px">${esc(S.typeMsg)}</div>`:''}
+   ${S.lastTyped?`<div class="muted" style="font-size:12px;margin-top:8px">Last: ${esc(S.lastTyped)}</div>`:''}</div>`;
+}
+
+QBANK.push(...CARDQ); CATNAME.card='Drug Cards';
+DRILLS.splice(DRILLS.findIndex(d=>d.id==='d-quiz:meds')+1, 0, {id:'d-quiz:card', t:'Drug Cards Quiz', d:'Doses, routes and rules from your 16 drug cards: ketamine by route, esketamine, ondansetron, antibiotics, anaphylaxis meds.'});
+VIEWS.splice(VIEWS.findIndex(v=>v[0]==='drills')+1, 0, ['cards','Drug Cards']); VIEW_FN.cards=cardsView;
 /* ---------- bug report (opens the user's email app, pre-filled) ---------- */
 const BUG_TO='mikeregan300@gmail.com';
 function bugContext(){
   const L=['Where: '+(SIM&&!SIM.ended?'Simulator':(VIEWS.find(v=>v[0]===CURVIEW)||[CURVIEW,CURVIEW])[1])];
-  if(SIM){ const S=SIM; L.push(`Scenario: ${S.sc.title} (${S.mode==='walk'?'Walkthrough':S.mode==='practice'?'Practice':'Test'})`, `Phase: ${S.st.phase} · scenario time ${tfmt(S.t)} · ${S.ended?'graded':'in progress'}`);
+  if(SIM){ const S=SIM; L.push(`Scenario: ${S.sc.title} (${MODENAME[S.mode]})`, `Phase: ${S.st.phase} · scenario time ${tfmt(S.t)} · ${S.ended?'graded':'in progress'}`);
     const last=S.st.did.slice(-6).map(d=>d.id+(Object.keys(d.a).length?'('+Object.values(d.a).join(',')+')':'')).join(' > '); if(last) L.push('Last actions: '+last);
     const lg=S.log.slice(-4).map(e=>e.text.slice(0,140)); if(lg.length) L.push('Last log lines:\n  '+lg.join('\n  ')); }
   L.push('Screen: '+innerWidth+'x'+innerHeight, 'Browser: '+navigator.userAgent.slice(0,160), 'Time: '+new Date().toLocaleString());
